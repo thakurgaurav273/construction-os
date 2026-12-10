@@ -44,3 +44,11 @@ coverage
 
 # Local-disk file storage (STORAGE_DRIVER=local)
 .storage/
+
+# AI assistant scratch output and local settings
+Claude outputs/
+.claude/settings.local.json
+
+# Playwright runs (scripts/check-mobile-layout.mjs, scripts/capture-screens.mjs)
+test-results/
+playwright-report/

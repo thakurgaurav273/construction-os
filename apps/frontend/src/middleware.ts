@@ -3,13 +3,18 @@ import type { NextRequest } from 'next/server';
 
 const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/accept-invitation'];
 const AUTH_ROUTES = ['/login', '/register'];
+/** The public marketing site. Matched exactly or as a parent path, so '/product' never opens '/products'. */
+const MARKETING_ROUTES = ['/product', '/pricing', '/security', '/contact', '/privacy', '/terms', '/sitemap.xml', '/robots.txt'];
+
+const isMarketingRoute = (pathname: string) =>
+  pathname === '/' || MARKETING_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // The access cookie lasts 15 minutes; the session cookie marks a refreshable session in between.
   const token = request.cookies.get('access_token')?.value ?? request.cookies.get('sp_session')?.value;
 
-  const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
+  const isPublicRoute = isMarketingRoute(pathname) || PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
 
   if (!token && !isPublicRoute) {

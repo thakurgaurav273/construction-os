@@ -2,6 +2,8 @@
 
 Source: completeness audit of 2026-10-19. Work top to bottom; each task is shippable on its own.
 
+Phases 1–4 (T1–T22) complete the MVP. Phases 5–12 (T23 onwards, at the end of this file) are the launch and competitive roadmap, kept up to date as competitors and customers show new gaps.
+
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix only what the task introduced).
@@ -289,3 +291,385 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 - [ ] Extend service tests to finance (bills, payments) and billing (RA bills, certification)
 
 > Verified 2026-10-24: 36 integration tests pass twice in a row on the same database (daily reports 9, attendance 10, transfers 8, purchase orders 9); both races failed before their fixes (daily-report review on attempt 1 of 30, attendance on attempt 2 of 15); 98 unit tests unchanged; the guard refuses the dev database `sitepilot` before connecting.
+
+
+---
+
+# Roadmap — launch and competitive gaps
+
+Added 2026-12-10. Phases 1–4 above finished the MVP. Everything below comes from comparing SitePilot with other construction platforms and from what Indian buyers will ask for at launch. Work phase by phase; inside a phase, top to bottom. Each task is shippable on its own and follows the same verification rule.
+
+Priority: **P0** blocks launch · **P1** our selling point, build early · **P2** buyers expect it (competitors have it) · **P3** deepens the product for larger firms
+
+## How to keep this list current
+
+- Add a task when a competitor, a customer conversation or a demo shows a gap. Put the evidence on the `Why` line: who has it, or who asked.
+- Before adding, search the codebase and the tasks above so the same thing isn't listed twice.
+- New tasks continue the numbering (next free number: **T71**). Never renumber.
+- When a competitor's feature is only partly relevant, write the part we need, not the whole feature.
+- Re-check the competitor notes every quarter and update the date.
+
+## Competitor notes (checked 2026-12-10)
+
+| Platform | Market | What they lead with | What we take from it |
+|---|---|---|---|
+| Powerplay | India, mid-size contractors | Freemium mobile app; labour attendance + payroll, petty cash, material, tasks and timelines, issues, in-app chat; "running within 7 days" onboarding | Labour payroll, petty cash, task list, fast onboarding promise |
+| Onsite (onsiteteams.com) | India, contractors and builders | GPS attendance and payroll, RFQ → PO → GRN, subcontractor work orders, equipment, project P&L, CRM, Tally / Zoho Books / SAP / WhatsApp integrations, migration help | Tally and WhatsApp integrations, GPS attendance, equipment, migration service |
+| SiteBook | Australia, builders since 2012 | QR site inductions and attendance, safety paperwork (SWMS, licences, insurance), checklists, defects, Gantt scheduling, claims and variations; demo-led sales with customisation | Free logins that pull subcontractors in, compliance as the reason to use it daily, checklists, defects, variations |
+| RDash | India and UAE, contractors, fit-out, EPC, developers | AI agents in the workflow, replaces WhatsApp + Excel + Drive, 7–30 day deployment, big-name customers | Lead with the stack we replace; deployment time as a promise |
+| Buildertrend (US, website reference) | Home builders and remodelers | Self-serve product tour, video demo, ROI calculator, fit quiz, comparison pages | Let visitors see the product before talking to sales (T63, T64) |
+| Procore (global reference) | Large GCs | Drawings with revisions, RFIs, submittals, punch lists, inspections, client and subcontractor collaboration | Drawing register, RFIs, snag list, portals, in a lighter form |
+
+Where we are already ahead: RA bills with a measurement book, retention, material recovery, margin by contract item, BOQ and MB import from real Excel workbooks, grounded AI. The roadmap protects that lead (Phase 6) and closes the gaps buyers will raise (Phases 7–10).
+
+---
+
+## Phase 5 — Launch readiness (P0)
+
+### T23. Public site follow-ups  `[ ]`
+- [ ] Decide the final product name (SitePilot, Plinth, Nirmaan and SiteBook are already in use elsewhere), then update `features/marketing/site.ts`, the wordmark, metadata and emails
+- [ ] Confirm the domain, contact email and company name in `features/marketing/site.ts`
+- [ ] Confirm plan prices and limits in `PLANS` (placeholders today: Starter free, Growth ₹4,999/month billed yearly, Enterprise custom). Powerplay is listed at ₹71,999/year as a reference
+- [ ] Demo requests saved by the API (`POST /public/demo-requests`, rate-limited, captcha-free honeypot), email to the sales inbox, list in `/platform`; keep the mailto as fallback
+- [ ] Favicon, app icons and an Open Graph image (the app has no `public/` folder; `/favicon.ico` returns 404)
+- [ ] Privacy policy and terms reviewed by a lawyer (DPDP Act 2023), then remove the review notes in the page files
+- [ ] Privacy-friendly analytics on public pages only (page views, demo-form starts and sends, "Start free" clicks)
+- [ ] Case study page once the first pilot customer agrees (one hard number, e.g. hours to prepare an RA bill)
+
+### T24. Self-serve signup and plans  `[ ]`
+- Why: the site offers "Start free", so plan limits have to be real
+- [ ] Plan on the organization (`STARTER`, `GROWTH`, `ENTERPRISE`) with limits for active projects, members and warehouses; enforced in the services that create them, with a clear message and an "Upgrade" link
+- [ ] Usage shown in Settings → Plan (projects 1 of 1, members 4 of 5)
+- [ ] Subscription payments through Razorpay (yearly, GST invoice, auto-renew, failed-payment grace period, downgrade rules: nothing deleted, creation blocked above the limit)
+- [ ] Platform console: change a tenant's plan, extend a trial, see MRR and renewals
+- [ ] 14-day Growth trial on signup, then drop to Starter
+
+### T25. Production hardening  `[ ]`
+- [ ] CI workflow: typecheck, lint, build, unit tests, integration tests against a Postgres service (open item in T19)
+- [ ] Error monitoring for API and web (Sentry or similar), with org and user id but no personal data
+- [ ] Real email delivery (`RESEND_API_KEY`) verified end to end: invitations, resets, approvals, scheduled reports (open items in T15, T16)
+- [ ] Object storage verified on R2 or S3: uploads, signed links, report files (open item in T1)
+- [ ] Nightly database backups with a tested restore, and a written restore runbook in `docs/`
+- [ ] Uptime check and a simple status page
+- [ ] Move notification emails, AI insight refresh and imports onto the queue (open item in T14)
+
+---
+
+## Phase 6 — Billing lead (P1)
+
+Our selling point is "get your RA bill out in hours, not days". These tasks make that pitch stronger than any competitor's.
+
+### T26. Variations and extra items  `[ ]`
+- Why: SiteBook manages claims and variations; Indian contracts constantly add extra and substituted items
+- [ ] Variation order on a contract: new item or quantity change, rate basis (DSR, market rate analysis, agreed), reason, attachments
+- [ ] Workflow: raised → submitted to client → approved (with approved rate and quantity) or rejected; only approved variations can be billed
+- [ ] Approved variations update the contract BOQ, marked as variations, with the original quantity kept
+- [ ] Contract page shows original value, approved variations and revised contract value
+
+### T27. Price escalation  `[ ]`
+- Why: government contracts (CPWD clause 10CC and similar state clauses) pay escalation on cement, steel, labour and other materials. It is worked out by hand today, so automating it saves real time
+- [ ] Escalation rule per contract: components with percentage shares, base index month, index source (WPI / CPI / RBI series entered monthly)
+- [ ] Monthly index table per organization (entered or imported from Excel)
+- [ ] Escalation bill for a period from certified work done in that period, following the clause formula, with the working shown line by line
+- [ ] Print and Excel export in the same style as RA bills
+
+### T28. Material reconciliation  `[ ]`
+- Why: clients and auditors ask for theoretical vs actual consumption of cement and steel; client-supplied (free issue) material has to be reconciled before the final bill
+- [ ] Consumption norms per BOQ item (e.g. cement bags per m³ for M25), from a starter library plus organization edits
+- [ ] Theoretical consumption from certified quantities vs actual issues from stores, with the allowed wastage and the difference by material
+- [ ] Client-supplied materials: received from client, issued, returned, balance; recovery at penal rate for excess wastage
+- [ ] Reconciliation statement export (PDF, Excel)
+
+### T29. Progress from BOQ  `[ ]`
+- Why: `Project.progress` is a number someone types in; buyers expect progress to come from work done
+- [ ] Physical progress per project = executed value of BOQ items ÷ contract value (from measurement book and certified quantities)
+- [ ] Planned vs actual progress curve (S-curve) when planned monthly values exist (T33)
+- [ ] Dashboard and project header use the computed value; manual override kept with a note and audited
+
+### T30. Tally export  `[ ]`
+- Why: Onsite lists a Tally integration; accounts teams in India won't leave Tally, so this removes the most common objection
+- [ ] Ledger mapping in Settings → Integrations: vendors, clients, expense heads, GST and TDS ledgers
+- [ ] Export vouchers as Tally XML for a date range: purchase (vendor bills), sales (certified client RA bills), payments and receipts
+- [ ] Each record exported once (export batch id on the record), re-export on request
+- [ ] Later: Zoho Books through its API
+
+### T31. GST e-invoice and e-way bill details  `[ ]`
+- [ ] Client tax invoice from a certified RA bill with all GST invoice fields (GSTIN, place of supply, HSN/SAC 9954, CGST/SGST or IGST split)
+- [ ] Record the IRN and QR code from the e-invoice portal (manual entry first, then a GSP API later)
+- [ ] E-way bill number on deliveries and stock transfers between sites
+
+---
+
+## Phase 7 — Site parity with Indian competitors (P2)
+
+### T32. Labour wages and contractor labour  `[ ]`
+- Why: Powerplay and Onsite both lead with labour payroll; site engineers pay labour weekly
+- [ ] Wage rate per worker or trade (daily, hourly, overtime rate)
+- [ ] Weekly or monthly wage sheet from attendance: days, overtime, advances, deductions, net payable; approval and paid status
+- [ ] Labour advances and recovery
+- [ ] Labour supplied by a labour contractor: headcount per day per contractor, bill to that contractor from attendance
+- [ ] Wage register and attendance register in the formats inspectors ask for
+- [ ] BOCW registration number and PF/ESI numbers per worker (stored, shown on registers; no statutory filing)
+
+### T33. Tasks, schedule and milestones  `[ ]`
+- Why: Powerplay has tasks and timelines, SiteBook has Gantt scheduling; we have none
+- [ ] Activities per project with planned start and finish, dependencies, owner, optional link to BOQ items
+- [ ] Gantt view with drag to reschedule, critical path highlighted; list view on phones
+- [ ] Milestones (e.g. plinth complete, slab cast) linked to client payment stages
+- [ ] Daily report "work done" can tick activities and record quantity done
+- [ ] Import from Excel and from Microsoft Project XML
+- [ ] Delayed activities flagged on the dashboard and in AI insights
+
+### T34. Site expenses and petty cash  `[ ]`
+- Why: Powerplay has petty cash with expense categories; every site runs on imprest cash
+- [ ] Imprest account per site engineer: cash given, expenses with bill photo and category, balance
+- [ ] Top-up request and approval; expenses post to the project budget
+- [ ] Monthly petty cash statement per person
+
+### T35. Attendance with location and photo  `[ ]`
+- Why: Onsite advertises GPS attendance; owners want proof that marking happened on site
+- [ ] Site boundary per project (pin and radius)
+- [ ] Check-in from phone records location and an optional selfie; outside the boundary needs a reason and is flagged
+- [ ] QR code per site for staff self check-in (SiteBook's model)
+- [ ] Location never tracked outside check-in and check-out; say so in the UI and the privacy policy
+
+### T36. Works on a phone without signal  `[ ]`
+- Why: many sites have weak networks; "out of scope for MVP" in `docs/product.md`, but it will come up in every site demo
+- [ ] Installable PWA (manifest, icons, service worker)
+- [ ] Daily report, attendance and material request drafts saved on the device and sent when back online, with a clear "waiting to send" state
+- [ ] Photos compressed on the device before upload
+- [ ] Conflict rule: server copy wins for submitted records; the user is shown what was not applied
+
+### T37. WhatsApp  `[ ]`
+- Why: Onsite integrates WhatsApp; Indian site teams live in WhatsApp groups
+- [ ] Share buttons: daily report summary, PO, RA bill PDF to WhatsApp (share links first, no API needed)
+- [ ] WhatsApp Business API notifications for approvals waiting, with a link that opens the record (opt-in per member)
+- [ ] Later: approve or send back from WhatsApp with a signed one-time link
+
+### T38. Hindi interface  `[ ]`
+- [ ] Translation setup for the web app (message files, locale per member)
+- [ ] Hindi for site screens first: daily report, attendance, material request, issues
+- [ ] AI summaries in the member's language
+- [ ] Later: Marathi, Gujarati, Tamil, Telugu by demand
+
+### T39. Issues and task follow-up  `[ ]`
+- Why: Powerplay tracks issues with priority and reports; ours live only inside daily reports
+- [ ] Issues as their own records: raised from a daily report or directly, priority, owner, due date, photo, status
+- [ ] Reminders for overdue issues; issue list per project and across projects
+- [ ] Hindrance register for delays caused by the client or others (date, reason, days affected), used later for extension-of-time claims
+
+### T40. Onboarding help as a service  `[ ]`
+- Why: Onsite offers migration from Excel and WhatsApp; Powerplay promises projects running within 7 days; SiteBook sells customisation
+- [ ] "Set up my project" request from the getting-started checklist: upload BOQ, vendor list and stock sheet; platform admins see the request and import on the customer's behalf (audited as the platform)
+- [ ] Onboarding status per tenant in `/platform`: first project, first daily report, first PO, first RA bill, members invited
+
+---
+
+## Phase 8 — Quality, safety and documents (P2)
+
+### T41. Checklists and inspections  `[ ]`
+- Why: SiteBook has checklists and pre-starts; QA/QC teams on larger projects need pour cards and inspection records
+- [ ] Checklist templates per organization (yes / no / N/A, numbers, photos, signature), starter templates: pre-pour checklist, shuttering, reinforcement, brickwork, plaster
+- [ ] Inspection from a template against a project, location and activity; fails create issues (T39)
+- [ ] Request for inspection (RFI to the client's engineer) with approval recorded
+
+### T42. Snag list  `[ ]`
+- Why: SiteBook handles defect reports; handover and client walk-throughs need a snag list
+- [ ] Snag with location (tower, floor, flat), photo, trade, responsible subcontractor, due date
+- [ ] Subcontractor sees and closes their snags (T46); closure needs a photo; checker verifies
+- [ ] Snag summary by location and by subcontractor for handover
+
+### T43. Safety  `[ ]`
+- Why: SiteBook's daily use comes from compulsory safety paperwork; large EPC clients require it in India too
+- [ ] Site induction for new workers and subcontractor staff, recorded with date and topics; QR code for self-induction (SiteBook's model)
+- [ ] Toolbox talks: topic, attendees from attendance, photo
+- [ ] Permits to work (height, hot work, excavation, confined space): issue, approval, close
+- [ ] Incident and near-miss reports with investigation and actions (extends the safety incidents in daily reports)
+- [ ] Safety report includes inductions, toolbox talks, permits and incidents
+
+### T44. Drawing register  `[ ]`
+- Why: Procore's core; site teams in India build from WhatsApp photos of outdated drawings
+- [ ] Drawings with number, discipline, revision, status (for approval, good for construction, superseded)
+- [ ] Uploading a new revision supersedes the old one; site sees only the current revision by default
+- [ ] Drawing transmittals to subcontractors with acknowledgement
+
+### T45. Equipment and plant  `[ ]`
+- Why: Onsite lists equipment management; daily reports already record equipment used
+- [ ] Equipment register (owned and hired), hire rate per day or hour, vendor for hired equipment
+- [ ] Daily log: hours or days worked, idle, breakdown, fuel issued (from stores)
+- [ ] Hire bills from logs; cost posted to the project; fuel consumption per hour flagged when out of range
+
+---
+
+## Phase 9 — Portals that bring in more users (P2)
+
+SiteBook's numbers show the model: a few hundred builders pay, and tens of thousands of contractors use it. Free logins for outside parties spread the product.
+
+### T46. Subcontractor portal  `[ ]`
+- [ ] Free login for a subcontractor's staff, limited to their own contracts on each organization that invites them
+- [ ] See work orders, BOQ and certified quantities; submit measurements for the next RA bill; upload invoices
+- [ ] See their bills' status, deductions, retention held and payments
+- [ ] Close their snags (T42) and acknowledge drawings (T44)
+- [ ] One person can work for several organizations from one login
+
+### T47. Vendor portal  `[ ]`
+- [ ] Vendors answer RFQs online (today recorded by the buyer), acknowledge POs, share dispatch details and upload invoices
+- [ ] See payment status of their bills
+
+### T48. Client portal  `[ ]`
+- [ ] Read-only login for the client's engineer or owner: progress, photos, milestones, RA bills and their status
+- [ ] Client certifies RA bills and approves variations (T26) online, with their own sign-off recorded
+- [ ] Client sees only what the contractor shares, per project
+
+---
+
+## Phase 10 — Larger firms (P3)
+
+### T49. Cost codes and project P&L  `[ ]`
+- Why: Onsite advertises project P&L; finance heads want cost by work package
+- [ ] Cost codes (WBS) per project, linked to BOQ items, budget lines and expenses
+- [ ] Project P&L: certified revenue vs committed and actual cost by cost code, with forecast cost to complete
+
+### T50. Approval rules  `[ ]`
+- [ ] Approval chains set by amount and type (PO above ₹5 lakh needs the director), per organization; replaces fixed approval steps where they exist
+- [ ] Delegation while someone is on leave
+
+### T51. Custom roles  `[ ]`
+- [ ] Create roles from the permission catalogue (today roles are fixed with per-org adjustments); audit changes
+
+### T52. Mobile apps  `[ ]`
+- [ ] Android first (most site staff), wrapping the PWA from T36 or a React Native app if offline needs grow; push through Firebase (open item in T15)
+
+### T53. Pre-sales (tenders)  `[ ]`
+- Why: Onsite covers pre-construction (CRM, budgeting)
+- [ ] Tender register: client, due date, EMD, status (preparing, submitted, won, lost)
+- [ ] Estimate from BOQ with rate analysis; a won tender becomes a project with its BOQ and contract
+
+---
+
+## Phase 11 — AI that competitors can't match (P1–P2)
+
+### T54. AI on documents  `[ ]`
+- [ ] Read a vendor invoice photo or PDF and prefill the vendor bill, matched to the PO and receipt
+- [ ] Read a client's BOQ PDF into contract lines for review
+- [ ] Read a handwritten measurement sheet photo into measurement rows for review
+
+### T55. AI daily report from voice  `[ ]`
+- [ ] Engineer records a voice note in Hindi or English; AI fills the daily report draft (labour, work done, material, issues) for review before submitting
+
+### T56. AI checks before money moves  `[ ]`
+- [ ] Flag a vendor bill whose rate or quantity differs from the PO or receipt
+- [ ] Flag a measurement that exceeds BOQ, drawings or the previous bill by a set margin
+- [ ] Flag material issues well above the consumption norm (T28)
+
+### T57. AI help from the guides  `[ ]`
+- [ ] "Ask SitePilot how to…" answering from the help center content (open item in T22)
+
+### T58. Streaming and usage caps  `[ ]`
+- [ ] Stream assistant answers; monthly caps for own-key usage per tenant (open items in T17)
+
+---
+
+## Phase 12 — Growth (P1, alongside Phases 5–6)
+
+### T59. Free RA bill tools on the public site  `[ ]`
+- Why: contractors search for RA bill and measurement book formats; a free tool brings them to the site
+- [ ] Public RA bill abstract calculator: paste BOQ and quantities, get the abstract with GST, TDS, retention; download Excel
+- [ ] Free measurement book template download
+- [ ] Each tool ends with "Do this for every bill in SitePilot" and a signup link
+
+### T60. Referral from subcontractors  `[ ]`
+- [ ] When a subcontractor (T46) or vendor (T47) uses SitePilot through one customer, offer them a free Starter organization for their own sites
+- [ ] Track which customer brought each new organization
+
+---
+
+## Phase 13 — Public site that a contractor understands in one visit (P0–P1)
+
+Added 2026-12-10 from a review of the live site and of Powerplay, Onsite, RDash, Procore and Buildertrend's websites. The test for every task here: a mid-size contractor's owner or project manager, reading on a phone between site visits, can say in their own words what SitePilot does for them, and what it costs, within a minute. Marketing code lives in `apps/frontend/src/features/marketing` and `apps/frontend/src/app/{page,product,pricing,security,contact}`; keep the `.mk` tokens in `marketing.css` (the product's design system is untouched).
+
+What competitors' sites do that ours does not:
+- **Powerplay**: nav grouped by "Who we serve" (owner, PM, site engineer, contractor, subcontractor) and Resources (blog, case studies, templates, testimonials); free calculators (profit margin, ROI, labour cost); hero with "Request a demo" and app download; six module cards; customer logos, named testimonials and stats (app downloads, projects, hours saved, store rating); comparison pages against other tools; a dedicated account manager in the hero
+- **Procore**: nav of Solutions, Who we serve, Why Procore, Resources, Pricing; "See it in action" next to the pricing button; role tabs that each show a screenshot, a stat and a link; ratings from review sites and app stores; security certificates; an FAQ on the home page
+- **Buildertrend**: a self-serve guided product tour and a recorded video demo (both behind a short form), an ROI calculator in the menu, a "fit quiz" for visitors not ready to book a demo
+- **RDash / Onsite**: lead with the stack they replace (WhatsApp for approvals, Excel for BOQs, Drive for drawings), deployment time in days, customer names, and integrations with Tally and WhatsApp; Onsite's app runs in eight languages including Hindi, Marathi, Tamil and Telugu
+
+What ours has today: four nav links (Product, Pricing, Security, Contact), a 3D building animation as the hero, and no screenshot of the product anywhere on the site. The writing is good, but the visitor never sees the app.
+
+### T61. Fix the header on scroll  `[x]`  P0
+- Why: once the page scrolls, the header goes transparent. Over the dark procurement section the wordmark and the "Book a demo" button disappear (only the yellow slab of the logo is left). Cause: `bg-[var(--mk-paper)]/95` in `SiteHeader.tsx` is not generated by Tailwind 3.4 (an opacity modifier on a `var()` colour), so the scrolled state has no background at all; checked in `.next/static/css/app/layout.css`
+- [x] Give the scrolled header a real background: an `--mk-paper-rgb` token used as `rgb(var(--mk-paper-rgb) / 0.95)`, or a `.mk-header-scrolled` class in `marketing.css` with `color-mix()`
+- [x] Check every page while scrolling over `.mk-dark` sections and the CTA band, desktop and phone widths
+- [x] Logo slab colour from `--mk-signal` instead of the hard-coded `#e2a31b` in `Logo.tsx`
+
+### T62. Navigation a buyer can find their way through  `[~]`  P0
+- Why: four links don't tell a contractor what the product covers or that it is meant for them. Powerplay and Procore both put "Who we serve" in the nav
+- [x] **Product** dropdown (one column with a one-line description each; icons not added yet): Site and daily reports, Labour and attendance, Materials and stores, Purchase (indent to PO to GRN), RA billing and measurement book, Finance and budgets, AI assistant. Each links to `/product#…` now and its own page later (T66)
+- [~] **Who it's for** dropdown: by role done, pointing into `/product` until T65; by business (Civil contractor, Builder and developer, EPC and infrastructure, Interior fit-out), linking to T65 pages
+- [ ] **Pricing**, **Resources** (Guides, Templates and calculators from T59/T69, Security), **Contact**
+- [ ] Right side: "Sign in", "See the demo" (T64) as the secondary button, "Book a demo" as primary
+- [x] Menu items in `NAV_ITEMS` (`site.ts`) as groups, so header and footer read from one list
+- [x] Keyboard and screen reader: dropdowns open on click and Enter, close on Escape and outside click, `aria-expanded`; mobile menu shows the groups as expandable sections
+- [ ] Phone number and WhatsApp link in the mobile menu (T67)
+
+### T63. Show the real product  `[~]`  P0
+- Why: no competitor sells without showing screens; a contractor trusts what looks like their own work (a DPR, a stock register, an RA bill), not an illustration
+- [ ] (Using the existing seed from `docs/DEMO_MODE.md` for now; add RA bills to it so the billing screen can be captured.) Seed a "Shree Ganesh Constructions" demo organization with two realistic projects (residential tower, road work), believable Indian vendors, materials, a month of daily reports, POs, GRNs and two RA bills. Reuse it for T64
+- [x] `apps/frontend/scripts/capture-screens.mjs` (`pnpm --filter @sitepilot/frontend capture:screens`): logs into the demo org and saves desktop (1440) and phone (390) screenshots of: org dashboard, project overview, daily report on a phone, material request on a phone, PO with its GRNs, stock by warehouse, RA bill abstract, AI answer. Re-run before each release so screens never go stale
+- [x] `ProductShot` component: browser or phone frame, `next/image` (WebP, lazy, fixed aspect ratio so nothing jumps), phone frame when taller than wide (numbered callouts not done yet)
+- [x] Hero: put the dashboard screenshot (with a phone showing the daily report in front of it) as the main visual. Keep the 3D building only if it still earns its place as a smaller element; it costs load time and says nothing about the product (done: the 3D building shows only until `dashboard` has been captured)
+- [x] Procurement chain section: each step shows the actual screen for that step beside the data rows
+- [x] Product page: one screenshot per area
+- [ ] Open Graph image built from the dashboard shot (ties in with T23)
+
+### T64. Try it without talking to sales  `[ ]`  P1
+- Why: Buildertrend gives a self-serve guided tour and a video demo; our "Start free" asks for a signup before a visitor has seen anything. Mid-size owners often want to look first and call later
+- Recommended order (cheapest first, each useful on its own):
+- [ ] **90-second video** recorded on the demo org: material request on a phone, approval, PO, GRN, stock, RA bill. Hindi and English voice-over, burnt-in captions (most watch muted). Self-hosted MP4 with a poster frame; no autoplay with sound
+- [ ] **Clickable tour** of 6–8 steps on the home page (screenshots from T63 with hotspots, built in-house; no third-party tour script). Steps follow one story: 40 t of TMT from site request to paid invoice, which is already the home page's story
+- [ ] **Live sandbox**: "See the demo" signs the visitor into a copy of the demo org as a viewer-plus role (can create a daily report, a material request and a PO; cannot invite, export, or send email). One sandbox org per visitor session, deleted after 24 hours by a background job; AI calls capped per sandbox. A banner says "Demo company, changes are deleted tomorrow" with "Start with your own projects" and "Book a demo" buttons. See `docs/DEMO_MODE.md` (no front-end demo mode today, so this is a real tenant, not mock data)
+- [ ] Ask for name and phone only after the tour or sandbox, not before (Buildertrend gates both behind a form; we use openness as the difference)
+- [ ] Track tour completion and sandbox starts (T23 analytics)
+
+### T65. "Who it's for" pages  `[ ]`  P1
+- Why: Powerplay and Procore organise their sites by role; an owner and a site engineer want different answers
+- [ ] One template, `/for/[slug]`, content in `site.ts` style data: the three questions that person asks every day, how SitePilot answers each (one screenshot each), what changes in their week, one CTA
+- [ ] Roles: owner, project manager, site engineer, stores and purchase, accounts
+- [ ] Businesses: civil contractor, builder and developer, EPC and infrastructure, interior fit-out (RDash and Onsite target fit-out firms)
+- [ ] Use the words they use: DPR, hajri or attendance, indent, GRN, RA bill, MB, retention, TDS. Avoid "ERP", "record" and "desks" in headings; keep them in body text if needed
+
+### T66. Clearer home page and product pages  `[ ]`  P1
+- Why: the hero line "Run every site from one record" is elegant but abstract; a contractor scanning the page needs the module list and the outcome in the first screen
+- [ ] Hero headline that names the job, for example "Site reports, material, labour and RA bills for every project, in one app", with the current line kept as the subhead or dropped
+- [ ] Under the hero, a strip of the stack we replace (WhatsApp groups, Excel BOQ, store register, Tally entries) pointing into SitePilot (RDash leads with this; buyers recognise it instantly)
+- [ ] Module grid of seven cards right after: icon, name, one line, "See how", each linking to its product section
+- [ ] Before/after table: keep it, but stack it as cards below 768 px instead of scrolling sideways (CLAUDE.md: avoid horizontal scrolling)
+- [ ] "Live in a week" section linked to T40: send us your BOQ, vendor list and stock sheet; we set up the first project. Only once T40 exists
+- [ ] Home page FAQ (6–8): price, works on phone, works without signal (T36), Tally (T30), data migration, Hindi (T38), where the data is stored, cancelling
+- [ ] Per-module pages (`/product/[module]`) once the product page outgrows one scroll: problem, screens, steps, FAQ, CTA. Also good for search ("RA bill software", "construction material management app")
+
+### T67. Make it easy to get in touch  `[ ]`  P1
+- Why: Indian contractors call or WhatsApp; a form alone loses them. Powerplay puts a dedicated account manager in the hero
+- [ ] WhatsApp click-to-chat (prefilled "I'd like a demo of SitePilot") as a small button on public pages, and in the header on phones
+- [ ] Sales phone number in the header (desktop) and on the contact page, with hours
+- [ ] Demo form down to: name, phone, company, number of live sites, city. Email optional. Show "We'll call within one working day"
+- [ ] Hindi version of the home page and contact page once T38 starts (`/hi`), with a language switch in the footer
+
+### T68. Proof  `[ ]`  P1 (fill in as it becomes true; never invent)
+- [ ] Customer logos and two or three named quotes with role and company, after pilot customers agree
+- [ ] One measured number per case study (T23), e.g. hours to prepare an RA bill, days to close a GRN mismatch
+- [ ] Security strip on the home page linking to `/security`: tenant isolation, audit log, backups, where data is hosted
+- [ ] App store badges once T52 ships; until then "Works on any phone browser, install it from Chrome" (T36 PWA)
+- [ ] Founder or team section on a short About page: who is building this and why; mid-size buyers want to know who they will call
+
+### T69. Free tools that bring contractors to the site  `[ ]`  P2
+- Why: Powerplay's menu has profit margin, ROI, labour burden and labour cost calculators; contractors search for these daily. Extends T59
+- [ ] Steel weight (bar diameter × length), concrete quantity and cement bags, brickwork, labour cost per day from wages and attendance
+- [ ] "What delay is costing you" calculator: labour on site, idle days, overheads
+- [ ] Downloadable templates: DPR, material indent, GRN, labour attendance register, measurement book (each ends with the SitePilot version)
+- [ ] Each tool is a `/tools/[slug]` page with its own title and description for search
+
+### T70. Comparison pages  `[ ]`  P2
+- Why: Powerplay and Buildertrend both publish "us vs them" pages; buyers search for them
+- [ ] "SitePilot vs Excel and WhatsApp" first (the real competitor for most mid-size firms)
+- [ ] Then vs Powerplay, vs Onsite, vs Procore: a fair table of what each does, where we are stronger (RA bills with MB, retention and recoveries, BOQ import, grounded AI), and where they are (be honest: mobile apps, languages, years in market). Re-check facts every quarter with the competitor notes

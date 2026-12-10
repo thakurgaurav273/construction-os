@@ -11,6 +11,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sitepilot.rentrik.in'),
+  openGraph: {
+    type: 'website',
+    siteName: 'SitePilot',
+    locale: 'en_IN',
+  },
   title: {
     default: 'SitePilot',
     template: '%s | SitePilot',
