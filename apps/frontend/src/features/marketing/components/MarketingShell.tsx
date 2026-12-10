@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import { plexCondensed, plexSans } from '../fonts';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import '../marketing.css';
@@ -10,7 +9,11 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
   const signedIn = Boolean(jar.get('access_token')?.value ?? jar.get('sp_session')?.value);
 
   return (
-    <div className={`mk ${plexSans.variable} ${plexCondensed.variable}`}>
+    <div className="mk">
+      {/* React moves these into <head>; only the latin files, which every page needs. */}
+      <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/fonts/ibm-plex-sans-condensed-500-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/fonts/ibm-plex-sans-condensed-600-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"

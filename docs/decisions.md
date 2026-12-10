@@ -2255,6 +2255,36 @@ Contractors keep measurement books, BOQs and rate sheets in Excel. Entering them
 
 ---
 
+# ADR-057 - Fonts Are Served From The App, Not Google Fonts
+
+## Status
+
+Accepted
+
+---
+
+## Context
+
+`next/font/google` downloads fonts from fonts.gstatic.com during `next build`. A Docker build on the deploy server could not reach it, and Next 14.2 then crashed ("Cannot read properties of null") instead of falling back, so a network problem stopped every deploy.
+
+---
+
+## Decision
+
+- Inter (the app) and IBM Plex Sans and Plex Sans Condensed (the public site) live in `apps/frontend/public/fonts/` as woff2 files, declared with plain `@font-face` in `app/fonts.css` and `features/marketing/marketing.css`.
+- Each face keeps Google's split: a latin file, and a latin-ext file the browser fetches only when a page shows ₹ or accented letters.
+- Each face has an Arial fallback resized to its metrics, as `next/font` generated, so text doesn't shift when the font arrives. The latin files are preloaded.
+- The build needs no network for fonts. Don't reintroduce `next/font/google`.
+
+---
+
+## Consequences
+
+- Updating a font means replacing its files by hand; all three are under the SIL Open Font License, so shipping them is allowed.
+- Visitors no longer contact Google to view the site.
+
+---
+
 # Future ADRs
 
 Future architectural decisions should be recorded here.

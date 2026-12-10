@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
 import { Providers } from '@/providers';
 import { BRAND_BOOT_STYLE_ID, BRAND_CSS_STORAGE_KEY } from '@/lib/device-cache';
+import './fonts.css';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sitepilot.rentrik.in'),
@@ -41,8 +35,9 @@ const BRAND_BOOT_SCRIPT = `try{var c=localStorage.getItem(${JSON.stringify(BRAND
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* eslint-disable-next-line react/no-danger -- static boot script, no user input */}
         <script dangerouslySetInnerHTML={{ __html: BRAND_BOOT_SCRIPT }} />
       </head>
