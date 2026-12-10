@@ -30,7 +30,7 @@ export function ImportResultStep({ definition, result, onStartOver }: ImportResu
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4 sm:space-y-6">
         <ImportSummary summary={result.summary} />
         {result.summary.error > 0 && <ImportOutcomeTable rows={result.rows} />}
         <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-between">

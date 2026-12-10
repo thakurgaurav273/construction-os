@@ -23,11 +23,11 @@ function KpiCard({ title, value, description, icon, accentClass = '', valueClass
   return (
     <Card className={cn('hover:shadow-md transition-all group', accentClass)}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-xs sm:text-sm font-medium leading-tight text-muted-foreground">{title}</CardTitle>
         <div className="text-muted-foreground group-hover:text-primary transition-colors">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className={cn('text-2xl font-bold', valueClass)}>{value}</div>
+        <div className={cn('text-xl sm:text-2xl font-bold', valueClass)}>{value}</div>
         <p className="text-xs text-muted-foreground mt-1">{description}</p>
       </CardContent>
     </Card>
@@ -45,7 +45,7 @@ const itemVariants = {
 
 function KpiSkeletons(): React.ReactElement {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
       {Array.from({ length: 6 }).map((_, index) => (
         <Skeleton key={index} className="h-[104px] w-full rounded-xl" />
       ))}
@@ -124,7 +124,7 @@ export function MaterialsKpis(): React.ReactElement {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6"
     >
       {cards.map((card) => (
         <motion.div key={card.title} variants={itemVariants}>

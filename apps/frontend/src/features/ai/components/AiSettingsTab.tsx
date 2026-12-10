@@ -66,7 +66,7 @@ export function AiSettingsTab(): React.ReactElement {
   const label = (provider: AiProviderId): string => settings.providers.find((card) => card.id === provider)?.label ?? provider;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-violet-500" /> AI</CardTitle>

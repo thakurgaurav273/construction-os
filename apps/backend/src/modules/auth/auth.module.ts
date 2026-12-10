@@ -1,3 +1,4 @@
+import { PlansModule } from '../plans/plans.module';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -21,7 +22,7 @@ import { OrganizationSwitchService } from './organization-switch.service';
 
 @Module({
   // Secrets are passed per call by TokenService, so access and refresh tokens never share one.
-  imports: [DatabaseModule, PassportModule, JwtModule.register({})],
+  imports: [DatabaseModule, PassportModule, JwtModule.register({}), PlansModule],
   controllers: [AuthController, InvitationsController, AccountController, AvatarsController],
   providers: [
     AuthService, TokenService, SessionsService, AccountService, PasswordResetService, InvitationAcceptanceService, OrganizationSwitchService,

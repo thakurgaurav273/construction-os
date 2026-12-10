@@ -3,7 +3,7 @@ import { Skeleton } from '@sitepilot/ui';
 
 export default function AiCommandCenterLoading(): React.ReactElement {
   return (
-    <div className="mx-auto max-w-5xl flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <div className="mx-auto max-w-5xl flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8">
       <div className="space-y-2">
         <Skeleton className="h-8 w-72 rounded-md" />
         <Skeleton className="h-4 w-96 rounded-md" />

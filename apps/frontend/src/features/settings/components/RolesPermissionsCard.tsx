@@ -114,7 +114,7 @@ export function RolesPermissionsCard({ currentRole }: { currentRole: string | un
                   {formatRole(selectedRole)}
                   {entry?.customized && <Badge variant="secondary" className="text-[10px]">Customized</Badge>}
                 </p>
-                <p className="text-muted-foreground">{ROLE_SUMMARIES[selectedRole]}</p>
+                <p className="text-sm sm:text-base text-muted-foreground">{ROLE_SUMMARIES[selectedRole]}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {selected.size} of {catalogue.permissions.length} permissions{lockReason && ` · ${lockReason}`}
                 </p>

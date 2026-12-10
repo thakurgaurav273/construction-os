@@ -63,7 +63,7 @@ export function BoqImportReview({ contractId, ready }: BoqImportReviewProps): Re
   const nothingToDo = summary.create + summary.update === 0 && !willOpen;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-1.5">Review the BOQ <GuideLink guideId="billing.import-boq" /></CardTitle>

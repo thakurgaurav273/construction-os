@@ -99,13 +99,13 @@ export function PurchaseOrderTable({
           <MobileCard
             onClick={() => onSelect(po)}
             title={po.poNumber}
-            subtitle={po.vendor?.name ?? '—'}
+            subtitle={po.vendor?.name ?? '-'}
             aside={<StatusBadge kind="approval" value={po.status} />}
             meta={[
               { label: 'Amount', value: <span className="font-semibold">{formatCurrency(po.amount)}</span> },
               { label: 'Expected', value: format(new Date(po.expectedDelivery), 'dd MMM yyyy') },
               { label: 'Delivery', value: <StatusBadge kind="delivery" value={po.isOverdue ? 'DELAYED' : po.deliveryStatus} /> },
-              { label: 'Project', value: po.project?.name ?? '—' },
+              { label: 'Project', value: po.project?.name ?? '-' },
             ]}
           />
         )}
@@ -185,16 +185,16 @@ export function PurchaseOrderTable({
                       <p className="text-xs text-muted-foreground xl:hidden">{po.category}</p>
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell">
-                      <p className="text-xs text-muted-foreground max-w-[160px] truncate">{po.project?.name ?? '—'}</p>
+                      <p className="text-xs text-muted-foreground max-w-[160px] truncate">{po.project?.name ?? '-'}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="max-w-[200px] truncate whitespace-nowrap">{po.vendor?.name ?? '—'}</p>
+                      <p className="max-w-[200px] truncate whitespace-nowrap">{po.vendor?.name ?? '-'}</p>
                     </td>
                     <td className="px-4 py-3 hidden xl:table-cell text-xs text-muted-foreground whitespace-nowrap">
                       {po.category}
                     </td>
                     <td className="px-4 py-3 hidden xl:table-cell text-xs text-muted-foreground whitespace-nowrap">
-                      {po.requestedBy?.name ?? '—'}
+                      {po.requestedBy?.name ?? '-'}
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell text-xs text-muted-foreground whitespace-nowrap">
                       {format(new Date(po.requestedDate), 'dd MMM yyyy')}

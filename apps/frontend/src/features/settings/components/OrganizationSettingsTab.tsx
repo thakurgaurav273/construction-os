@@ -61,7 +61,7 @@ export function OrganizationSettingsTab(): React.ReactElement {
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <Skeleton className="h-20 w-20 rounded-xl" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-10 w-full" />)}
@@ -83,13 +83,13 @@ export function OrganizationSettingsTab(): React.ReactElement {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6" noValidate>
       <Card>
         <CardHeader>
           <CardTitle>Organization Details</CardTitle>
           <CardDescription>Shown on purchase orders, invoices and reports.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 sm:space-y-6">
           {/* Radix Select can report an empty value while its options re-render; those calls are ignored below. */}
           <fieldset disabled={!canManage} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FormField label="Organization name" htmlFor="org-name" error={errors.name?.message}>

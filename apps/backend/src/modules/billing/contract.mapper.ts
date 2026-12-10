@@ -5,6 +5,7 @@ import { roundMoney } from './billing-math';
 import { OPEN_BILL_STATUSES } from './billing.constants';
 import type { ContractMaterialsSummary } from './recovery/material-recovery.service';
 import type { RetentionView } from './retention.service';
+import type { ContractVariationsSummary } from './variations/variation.mapper';
 
 export const CONTRACT_INCLUDE = {
   project: { select: { id: true, name: true } },
@@ -78,6 +79,10 @@ export interface ContractItemView {
   rate: number;
   amount: number;
   isExtra: boolean;
+  /** Quantity at award, once an approved variation has changed it; null if never varied. */
+  originalQuantity: number | null;
+  /** Approved variation orders that added or changed this item. */
+  variationCodes: string[];
   /** Certified across all certified bills. */
   certifiedQuantity: number;
   /** On a subcontract: the client BOQ line this delivers. */
@@ -95,6 +100,7 @@ export interface ContractDetailView extends ContractSummaryView {
   retention: RetentionView;
   /** Material issued to the subcontractor and how much has been recovered (subcontracts only). */
   materials: ContractMaterialsSummary | null;
+  variations: ContractVariationsSummary;
 }
 
 export function billCode(sequence: number): string {
@@ -158,13 +164,17 @@ export function toContractSummary(contract: LoadedContract): ContractSummaryView
   };
 }
 
-export function toContractDetail(
-  contract: LoadedContract,
-  certifiedByItem: Map<string, number>,
-  itemsInUse: Set<string>,
-  retention: RetentionView,
-  materials: ContractMaterialsSummary | null,
-): ContractDetailView {
+export interface ContractDetailExtras {
+  certifiedByItem: Map<string, number>;
+  itemsInUse: Set<string>;
+  retention: RetentionView;
+  materials: ContractMaterialsSummary | null;
+  variations: ContractVariationsSummary;
+  variationCodesByItem: Map<string, string[]>;
+}
+
+export function toContractDetail(contract: LoadedContract, extras: ContractDetailExtras): ContractDetailView {
+  const { certifiedByItem, itemsInUse, retention, materials, variations, variationCodesByItem } = extras;
   return {
     ...toContractSummary(contract),
     notes: contract.notes,
@@ -179,6 +189,8 @@ export function toContractDetail(
       rate: item.rate.toNumber(),
       amount: roundMoney(item.quantity.toNumber() * item.rate.toNumber()),
       isExtra: item.isExtra,
+      originalQuantity: item.originalQuantity?.toNumber() ?? null,
+      variationCodes: variationCodesByItem.get(item.id) ?? [],
       certifiedQuantity: certifiedByItem.get(item.id) ?? 0,
       clientItemId: item.clientItemId,
       inUse: itemsInUse.has(item.id),
@@ -187,5 +199,6 @@ export function toContractDetail(
     bills: contract.bills.map(toBillSummary),
     retention,
     materials,
+    variations,
   };
 }

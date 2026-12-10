@@ -44,7 +44,7 @@ export function ForgotPasswordForm(): React.ReactElement {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6" noValidate>
       <FormField label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" placeholder="name@company.com" autoFocus {...register('email')} />
       </FormField>

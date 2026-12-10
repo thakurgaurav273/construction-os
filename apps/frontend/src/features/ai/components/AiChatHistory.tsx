@@ -109,7 +109,7 @@ export function AiChatHistory({ projectId, activeId, onOpen }: AiChatHistoryProp
             ))}
           </div>
         ) : isError ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-4 sm:p-6 text-center">
             <AlertTriangle className="h-6 w-6 text-red-500" />
             <div>
               <p className="text-sm font-medium">Unable to load chat history</p>
@@ -131,7 +131,7 @@ export function AiChatHistory({ projectId, activeId, onOpen }: AiChatHistoryProp
             ))}
           </div>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-4 sm:p-6 text-center">
             <History className="h-6 w-6 text-muted-foreground" />
             <div>
               <p className="text-sm font-medium">{search ? 'No chats match your search' : 'No chats yet'}</p>

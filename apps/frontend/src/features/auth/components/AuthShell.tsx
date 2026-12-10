@@ -31,7 +31,7 @@ function Brand({ className, onDark = false }: { className: string; onDark?: bool
 /** What a filed daily report looks like, so the panel shows the product rather than a slogan alone. */
 function SampleReport() {
   return (
-    <div className="rounded-lg border border-foreground/15 bg-foreground/5 p-5">
+    <div className="rounded-lg border border-foreground/15 bg-foreground/5 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-4 text-xs text-foreground/60">
         <span>Daily report · Example</span>
         <span className="inline-flex items-center gap-1.5">
@@ -66,8 +66,8 @@ export function AuthShell({ title, description, asideNote, children }: AuthShell
         <Brand className="text-foreground" onDark />
 
         <div className="max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">Run every site from one record.</h2>
-          <ul className="mt-8 space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight">Run every site from one record.</h2>
+          <ul className="mt-6 sm:mt-8 space-y-5">
             {POINTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex gap-3 text-[0.9375rem] leading-relaxed text-foreground/80">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-foreground/60" aria-hidden="true" />
@@ -75,7 +75,7 @@ export function AuthShell({ title, description, asideNote, children }: AuthShell
               </li>
             ))}
           </ul>
-          {asideNote && <p className="mt-8 text-sm text-foreground/60">{asideNote}</p>}
+          {asideNote && <p className="mt-6 sm:mt-8 text-sm text-foreground/60">{asideNote}</p>}
         </div>
 
         <div className="max-w-md">
@@ -95,7 +95,7 @@ export function AuthShell({ title, description, asideNote, children }: AuthShell
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-12">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{title}</h1>
           {description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>}
-          <div className="mt-8">{children}</div>
+          <div className="mt-6 sm:mt-8">{children}</div>
         </div>
 
         <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">

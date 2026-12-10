@@ -1,3 +1,4 @@
+import { PlansService } from '../plans/plans.service';
 import {
   BadRequestException, ConflictException, Injectable, NotFoundException,
 } from '@nestjs/common';
@@ -20,10 +21,14 @@ export interface LocationView {
 /** Setting up stores and their bin locations. Stock itself only changes through the stock ledger. */
 @Injectable()
 export class WarehouseSetupService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly plans: PlansService,
+  ) {}
 
   async create(organizationId: string, dto: CreateWarehouseDto): Promise<{ id: string }> {
     if (dto.projectId) await findOpenProject(this.prisma, dto.projectId, organizationId, 'link a store to it');
+    await this.plans.assertCanAdd(organizationId, 'warehouses');
     try {
       return await this.prisma.warehouse.create({
         data: {

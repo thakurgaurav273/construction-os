@@ -1,4 +1,4 @@
-# SitePilot — Completion Tasks
+# SitePilot - Completion Tasks
 
 Source: completeness audit of 2026-10-19. Work top to bottom; each task is shippable on its own.
 
@@ -10,26 +10,26 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 ---
 
-## Phase 1 — Core site workflows
+## Phase 1 - Core site workflows
 
-### T1. Daily Reports — make submission actually work  `[x]`
+### T1. Daily Reports - make submission actually work  `[x]`
 - [x] Backend: add class-validator decorators to `CreateDailyReportDto` (today every POST is rejected with 400 by `forbidNonWhitelisted`)
 - [x] Backend: typed nested DTOs for labour, materials, equipment, issues; remove `any` in service
 - [x] Backend: verify `projectId` belongs to the caller's organization before create/read
-- [x] Backend: `PATCH /projects/:projectId/daily-reports/:reportId` — edit a draft (submitted reports are locked)
-- [x] Backend: `POST .../:reportId/submit` — submit an existing draft
+- [x] Backend: `PATCH /projects/:projectId/daily-reports/:reportId` - edit a draft (submitted reports are locked)
+- [x] Backend: `POST .../:reportId/submit` - submit an existing draft
 - [x] Backend: `POST .../:reportId/approve` and `.../reject` with review note (new `APPROVED` / `REJECTED` statuses + reviewer fields, migration)
 - [x] Backend: write project Activity entries for submitted / approved / rejected
 - [x] Frontend: rebuild the new-report form with React Hook Form + Zod (no refs, no fake defaults, no `Math.random` labour counts)
 - [x] Frontend: send labour, materials, equipment and issues to the API
 - [x] Frontend: edit-draft page reusing the same form
-- [x] Frontend: report detail — Submit / Approve / Reject actions, status badges for all four states
+- [x] Frontend: report detail - Submit / Approve / Reject actions, status badges for all four states
 - [x] Frontend: real photo/attachment upload linked to the report
 - [x] Frontend: remove the hardcoded "AI summary" stream (real AI lands in T17)
 - [x] Frontend: global Daily Reports page lists actual reports across projects (not just projects)
 - [ ] Verify attachment upload against running MinIO/R2 (validation paths tested; storage write not exercised locally)
 
-> Verified 2026-10-19: migrations applied on a fresh DB, seed ran, and 23 HTTP checks passed — create → edit → submit → lock → send back with note → resubmit → approve, maker-checker, validation errors, org isolation, activity timeline, paginated org list + summary.
+> Verified 2026-10-19: migrations applied on a fresh DB, seed ran, and 23 HTTP checks passed - create → edit → submit → lock → send back with note → resubmit → approve, maker-checker, validation errors, org isolation, activity timeline, paginated org list + summary.
 
 ### T2. Attendance & Workforce  `[x]`
 - [x] Schema: `Attendance` model (worker, project, date, status, checkIn, checkOut, hours, markedBy, notes) with one row per worker per day + migration
@@ -52,7 +52,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 ---
 
-## Phase 2 — Security & foundations
+## Phase 2 - Security & foundations
 
 ### T3. Organization isolation  `[x]`
 - [x] Verify `projectId` belongs to org in documents upload, purchase-order create, materials category/supplier, report aggregation (report project filter had no org scope; document upload wrote to storage before checking; upload names are now sanitised)
@@ -107,7 +107,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 ---
 
-## Phase 3 — Module write flows
+## Phase 3 - Module write flows
 
 ### T9. Procurement  `[x]`
 - [x] New Purchase Order dialog wired to `POST /purchase-orders` (procurement page and project tab)
@@ -121,7 +121,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 ### T10. Materials  `[x]`
 - [x] Fix create with empty category/supplier (FK error → 500); category/supplier verified to belong to the org; duplicate SKU → 409
 - [x] Edit material UI, archive (only when no stock on hand or incoming)
-- [x] Issue material to project / record returns — numbered MIN/MRN notes through the stock ledger, race-safe availability check, project activity
+- [x] Issue material to project / record returns - numbered MIN/MRN notes through the stock ledger, race-safe availability check, project activity
 - [x] Single source of truth for stock: catalogue form no longer edits quantities or a free-text warehouse; drawer and Inventory tab read real per-store stock; opening stock via count adjustment
 - [x] Project → Materials tab: consumption vs planned quantity, issue/return, recent notes
 - [x] Material requests (ADR-041): sites raise `MRQ-` requests with several materials and a needed-by date (new `material.request` permission for site engineers and project managers). The stores approve or reject with a note (never their own request), then issue in one go or in parts from different stores. Each line goes out as a normal MIN through the stock ledger, linked to its request line and never beyond what was asked; a part-issued request can be closed with a note, and the requester can cancel until something is issued. Archived projects take no new requests, approvals or issues. Requests section on the project's Materials tab (opened from notifications via `?request=`), Materials → Requests queue across projects (open first, status/project filters, search by code or material), drawer with timeline, issue notes and History; notifications to the stores and back to the requester; audit filter and help guides
@@ -171,7 +171,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 ---
 
-## Phase 4 — Platform
+## Phase 4 - Platform
 
 ### T20. Branding  `[x]`
 - [x] Settings → Branding: logo (moved here from Organization), brand colour from presets or any hex, live light/dark preview, restore default
@@ -183,7 +183,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 > Verified 2026-10-24: 45 backend unit tests (incl. contrast), 6 API checks (hex/contrast validation, permissions, audit, members read it) and a headless-browser run (preset → save re-themes the app instantly, other member in dark mode gets the lighter shade, read-only for non-admins, too-light colour blocked, default restored).
 
-### T21. Billing (RA bills) — phase 1  `[x]`
+### T21. Billing (RA bills) - phase 1  `[x]`
 - [x] One module for both directions (ADR-031): client contracts (we bill a client) and subcontracts (a vendor bills us); new `Client` records; contracts per project with the party's WO/PO number
 - [x] BOQ per contract (item no, DSR/NS code, unit, quantity, rate, extra items), saved as a whole list; lines already billed can be edited but not removed; paste rows straight from Excel/Numbers
 - [x] Taxes and deductions per contract (percent of gross or fixed: GST, TDS, BOCW, security deposit, retention, safety hold, advance recovery), copied onto each bill and editable per bill
@@ -239,7 +239,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 - [ ] Move other slow work onto the queue (notification emails, AI insight refresh, imports)
 
 ### T15. Notifications  `[x]`
-- [x] Emit notifications from domain events: every audited action is published on an in-process event bus; rules turn them into notifications — PO submitted/approved/rejected/sent back, daily report submitted/approved/sent back, bill submitted/approved/rejected, payment requested/approved (+ "ready to release")/rejected/released, transfer requested/approved/rejected/received, role changed, added to a project. Approvers are found by permission (preferring the project team), and nobody is told about their own action
+- [x] Emit notifications from domain events: every audited action is published on an in-process event bus; rules turn them into notifications - PO submitted/approved/rejected/sent back, daily report submitted/approved/sent back, bill submitted/approved/rejected, payment requested/approved (+ "ready to release")/rejected/released, transfer requested/approved/rejected/received, role changed, added to a project. Approvers are found by permission (preferring the project team), and nobody is told about their own action
 - [x] Fix WebSocket gateway secret (done in T5); rooms per organization + member; socket CORS uses the API's allowed origins; frontend socket client (`socket.io-client`) with toast + Open, 60 s polling fallback
 - [x] Header bell: type icons by severity, relative timestamps, real unread count, click opens the linked page and marks it read, working "Mark all as read" (opening the bell no longer marks everything read)
 - [x] Notification preferences: `GET/PUT /notifications/preferences`, per category (waiting for you / your requests / team / general) × in-app / email; Settings → Notifications tab; approvals are emailed by default. Replaced the unused legacy `notification_preferences` table
@@ -287,7 +287,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 - [x] Covered: state machines, maker-checker, locked records, timelines/history, archived-project rules, organization isolation, and concurrent actions (two reviewers, two sites, double receive, two transfers competing for the same stock), each race repeated to catch timing
 - [x] Bug found: two reviewers acting on the same daily report at once could both succeed (approve and reject both written, both on the timeline). Report transitions and draft edits now update only if the report is still in the expected status, like purchase orders
 - [x] Bug found: two sites marking the same worker at the same moment both reported success while the worker stayed at only one site. Marking now verifies every record landed on this site inside the transaction and otherwise rolls back with a 409; a clash on the first record of the day returns a 409 instead of a 500
-- [ ] Run the integration suite in CI (needs a Postgres service; there is no CI workflow yet)
+- [x] Run the integration suite in CI (`.github/workflows/ci.yml`, `integration` job with a Postgres 16 service)
 - [ ] Extend service tests to finance (bills, payments) and billing (RA bills, certification)
 
 > Verified 2026-10-24: 36 integration tests pass twice in a row on the same database (daily reports 9, attendance 10, transfers 8, purchase orders 9); both races failed before their fixes (daily-report review on attempt 1 of 30, attendance on attempt 2 of 15); 98 unit tests unchanged; the guard refuses the dev database `sitepilot` before connecting.
@@ -295,7 +295,7 @@ Verification for every task: `pnpm typecheck`, `pnpm lint`, `pnpm build` (fix on
 
 ---
 
-# Roadmap — launch and competitive gaps
+# Roadmap - launch and competitive gaps
 
 Added 2026-12-10. Phases 1–4 above finished the MVP. Everything below comes from comparing SitePilot with other construction platforms and from what Indian buyers will ask for at launch. Work phase by phase; inside a phase, top to bottom. Each task is shippable on its own and follows the same verification rule.
 
@@ -324,28 +324,28 @@ Where we are already ahead: RA bills with a measurement book, retention, materia
 
 ---
 
-## Phase 5 — Launch readiness (P0)
+## Phase 5 - Launch readiness (P0)
 
 ### T23. Public site follow-ups  `[ ]`
 - [ ] Decide the final product name (SitePilot, Plinth, Nirmaan and SiteBook are already in use elsewhere), then update `features/marketing/site.ts`, the wordmark, metadata and emails
 - [ ] Confirm the domain, contact email and company name in `features/marketing/site.ts`
 - [ ] Confirm plan prices and limits in `PLANS` (placeholders today: Starter free, Growth ₹4,999/month billed yearly, Enterprise custom). Powerplay is listed at ₹71,999/year as a reference
-- [ ] Demo requests saved by the API (`POST /public/demo-requests`, rate-limited, captcha-free honeypot), email to the sales inbox, list in `/platform`; keep the mailto as fallback
-- [ ] Favicon, app icons and an Open Graph image (the app has no `public/` folder; `/favicon.ico` returns 404)
+- [x] Demo requests saved by the API (`POST /public/demo-requests`, rate-limited, captcha-free honeypot), email to the sales inbox, list in `/platform`; keep the mailto as fallback. Done 2026-12-10: `modules/demo-requests` (5 per IP per 10 minutes, `website` honeypot dropped silently), emailed to `SALES_INBOX_EMAIL` or else `PLATFORM_ADMIN_EMAILS`, "Demo requests" tab in `/platform` with New → Contacted → Closed; the form uses React Hook Form + Zod and shows the email address if sending fails
+- [x] Favicon, app icons and an Open Graph image (the app has no `public/` folder; `/favicon.ico` returns 404). Done 2026-12-10: `favicon.ico`, `icon.svg` and `apple-icon.png` in `app/` all serve; the Open Graph image is `app/opengraph-image.tsx` (see T63)
 - [ ] Privacy policy and terms reviewed by a lawyer (DPDP Act 2023), then remove the review notes in the page files
 - [ ] Privacy-friendly analytics on public pages only (page views, demo-form starts and sends, "Start free" clicks)
 - [ ] Case study page once the first pilot customer agrees (one hard number, e.g. hours to prepare an RA bill)
 
 ### T24. Self-serve signup and plans  `[ ]`
 - Why: the site offers "Start free", so plan limits have to be real
-- [ ] Plan on the organization (`STARTER`, `GROWTH`, `ENTERPRISE`) with limits for active projects, members and warehouses; enforced in the services that create them, with a clear message and an "Upgrade" link
-- [ ] Usage shown in Settings → Plan (projects 1 of 1, members 4 of 5)
-- [ ] Subscription payments through Razorpay (yearly, GST invoice, auto-renew, failed-payment grace period, downgrade rules: nothing deleted, creation blocked above the limit)
-- [ ] Platform console: change a tenant's plan, extend a trial, see MRR and renewals
-- [ ] 14-day Growth trial on signup, then drop to Starter
+- [x] Plan on the organization (`STARTER`, `GROWTH`, `ENTERPRISE`) with limits for active projects, members and warehouses; enforced in the services that create them, with a clear message and an "Upgrade" link. Done 2026-12-10: `modules/plans` (`PLAN_LIMITS` in `plan-limits.ts`, kept in step with `PLANS` on the pricing page). Checked on project create, reopen and restore (planning, active and on-hold count), invitations (pending ones count) and accepting one, and new stores. Errors carry `code: PLAN_LIMIT`; the app's toast adds "See plan". Organizations that existed before plans were moved to Growth
+- [x] Usage shown in Settings → Plan (projects 1 of 1, members 4 of 5). Done: "Plan & Usage" tab, visible to every member; "Upgrade" opens an email to the sales address until payments exist
+- [ ] Subscription payments through Razorpay (yearly, GST invoice, auto-renew, failed-payment grace period, downgrade rules: nothing deleted, creation blocked above the limit). Needs Razorpay keys; the downgrade rule (nothing deleted, creation blocked) is already how limits work
+- [~] Platform console: change a tenant's plan, extend a trial, see MRR and renewals. Plan and trial done (Tenants tab, `PATCH /platform/tenants/:id/plan`, trial up to 90 days); MRR and renewals wait for payments
+- [x] 14-day Growth trial on signup, then drop to Starter (`trialEndsAt` set at registration; Growth limits apply until it passes)
 
 ### T25. Production hardening  `[ ]`
-- [ ] CI workflow: typecheck, lint, build, unit tests, integration tests against a Postgres service (open item in T19)
+- [x] CI workflow: typecheck, lint, build, unit tests, integration tests against a Postgres service (open item in T19). `.github/workflows/ci.yml` runs on pushes to `prod` and on pull requests; verified 2026-12-10 by running the same steps locally (130 unit, 70 integration tests pass)
 - [ ] Error monitoring for API and web (Sentry or similar), with org and user id but no personal data
 - [ ] Real email delivery (`RESEND_API_KEY`) verified end to end: invitations, resets, approvals, scheduled reports (open items in T15, T16)
 - [ ] Object storage verified on R2 or S3: uploads, signed links, report files (open item in T1)
@@ -355,30 +355,34 @@ Where we are already ahead: RA bills with a measurement book, retention, materia
 
 ---
 
-## Phase 6 — Billing lead (P1)
+## Phase 6 - Billing lead (P1)
 
 Our selling point is "get your RA bill out in hours, not days". These tasks make that pitch stronger than any competitor's.
 
-### T26. Variations and extra items  `[ ]`
+### T26. Variations and extra items  `[x]`
 - Why: SiteBook manages claims and variations; Indian contracts constantly add extra and substituted items
-- [ ] Variation order on a contract: new item or quantity change, rate basis (DSR, market rate analysis, agreed), reason, attachments
-- [ ] Workflow: raised → submitted to client → approved (with approved rate and quantity) or rejected; only approved variations can be billed
-- [ ] Approved variations update the contract BOQ, marked as variations, with the original quantity kept
-- [ ] Contract page shows original value, approved variations and revised contract value
+- [x] Variation order on a contract: new item or quantity change, rate basis (DSR, market rate analysis, agreed), reason, attachments
+  - Quantity changes are paid at the item's contract rate; excess at a new rate is raised as a new item. Attachments: photos, PDF, Excel, Word (20 MB, 10 per variation)
+- [x] Workflow: raised → submitted to client → approved (with approved rate and quantity) or rejected; only approved variations can be billed
+  - On a subcontract, whoever raised a variation can't approve it. A quantity can't be cut below what is already certified
+- [x] Approved variations update the contract BOQ, marked as variations, with the original quantity kept
+- [x] Contract page shows original value, approved variations and revised contract value
 
-### T27. Price escalation  `[ ]`
+### T27. Price escalation  `[x]`
 - Why: government contracts (CPWD clause 10CC and similar state clauses) pay escalation on cement, steel, labour and other materials. It is worked out by hand today, so automating it saves real time
-- [ ] Escalation rule per contract: components with percentage shares, base index month, index source (WPI / CPI / RBI series entered monthly)
-- [ ] Monthly index table per organization (entered or imported from Excel)
-- [ ] Escalation bill for a period from certified work done in that period, following the clause formula, with the working shown line by line
-- [ ] Print and Excel export in the same style as RA bills
+- [x] Escalation rule per contract: components with percentage shares, base index month, index source (WPI / CPI / RBI series entered monthly)
+- [x] Monthly index table per organization (entered or imported from Excel)
+- [x] Escalation bill for a period from certified work done in that period, following the clause formula, with the working shown line by line
+- [x] Print and Excel export in the same style as RA bills
+- Note: escalation bills are not yet posted to receivables or finance (ADR-054). Clauses with a threshold or per-item escalation are not supported yet
 
-### T28. Material reconciliation  `[ ]`
+### T28. Material reconciliation  `[x]`
 - Why: clients and auditors ask for theoretical vs actual consumption of cement and steel; client-supplied (free issue) material has to be reconciled before the final bill
-- [ ] Consumption norms per BOQ item (e.g. cement bags per m³ for M25), from a starter library plus organization edits
-- [ ] Theoretical consumption from certified quantities vs actual issues from stores, with the allowed wastage and the difference by material
-- [ ] Client-supplied materials: received from client, issued, returned, balance; recovery at penal rate for excess wastage
-- [ ] Reconciliation statement export (PDF, Excel)
+- [x] Consumption norms per BOQ item (e.g. cement bags per m³ for M25), from a starter library plus organization edits
+- [x] Theoretical consumption from certified quantities vs actual issues from stores, with the allowed wastage and the difference by material
+- [x] Client-supplied materials: received from client, issued, returned, balance; recovery at penal rate for excess wastage
+- [x] Reconciliation statement export (PDF, Excel)
+- Note: penal recovery is not posted to RA bills automatically (ADR-055). On a client contract, actual consumption counts every store issue to the project
 
 ### T29. Progress from BOQ  `[ ]`
 - Why: `Project.progress` is a number someone types in; buyers expect progress to come from work done
@@ -400,7 +404,7 @@ Our selling point is "get your RA bill out in hours, not days". These tasks make
 
 ---
 
-## Phase 7 — Site parity with Indian competitors (P2)
+## Phase 7 - Site parity with Indian competitors (P2)
 
 ### T32. Labour wages and contractor labour  `[ ]`
 - Why: Powerplay and Onsite both lead with labour payroll; site engineers pay labour weekly
@@ -465,7 +469,7 @@ Our selling point is "get your RA bill out in hours, not days". These tasks make
 
 ---
 
-## Phase 8 — Quality, safety and documents (P2)
+## Phase 8 - Quality, safety and documents (P2)
 
 ### T41. Checklists and inspections  `[ ]`
 - Why: SiteBook has checklists and pre-starts; QA/QC teams on larger projects need pour cards and inspection records
@@ -501,7 +505,7 @@ Our selling point is "get your RA bill out in hours, not days". These tasks make
 
 ---
 
-## Phase 9 — Portals that bring in more users (P2)
+## Phase 9 - Portals that bring in more users (P2)
 
 SiteBook's numbers show the model: a few hundred builders pay, and tens of thousands of contractors use it. Free logins for outside parties spread the product.
 
@@ -523,7 +527,7 @@ SiteBook's numbers show the model: a few hundred builders pay, and tens of thous
 
 ---
 
-## Phase 10 — Larger firms (P3)
+## Phase 10 - Larger firms (P3)
 
 ### T49. Cost codes and project P&L  `[ ]`
 - Why: Onsite advertises project P&L; finance heads want cost by work package
@@ -547,7 +551,7 @@ SiteBook's numbers show the model: a few hundred builders pay, and tens of thous
 
 ---
 
-## Phase 11 — AI that competitors can't match (P1–P2)
+## Phase 11 - AI that competitors can't match (P1–P2)
 
 ### T54. AI on documents  `[ ]`
 - [ ] Read a vendor invoice photo or PDF and prefill the vendor bill, matched to the PO and receipt
@@ -570,7 +574,7 @@ SiteBook's numbers show the model: a few hundred builders pay, and tens of thous
 
 ---
 
-## Phase 12 — Growth (P1, alongside Phases 5–6)
+## Phase 12 - Growth (P1, alongside Phases 5–6)
 
 ### T59. Free RA bill tools on the public site  `[ ]`
 - Why: contractors search for RA bill and measurement book formats; a free tool brings them to the site
@@ -584,7 +588,7 @@ SiteBook's numbers show the model: a few hundred builders pay, and tens of thous
 
 ---
 
-## Phase 13 — Public site that a contractor understands in one visit (P0–P1)
+## Phase 13 - Public site that a contractor understands in one visit (P0–P1)
 
 Added 2026-12-10 from a review of the live site and of Powerplay, Onsite, RDash, Procore and Buildertrend's websites. The test for every task here: a mid-size contractor's owner or project manager, reading on a phone between site visits, can say in their own words what SitePilot does for them, and what it costs, within a minute. Marketing code lives in `apps/frontend/src/features/marketing` and `apps/frontend/src/app/{page,product,pricing,security,contact}`; keep the `.mk` tokens in `marketing.css` (the product's design system is untouched).
 
@@ -607,27 +611,27 @@ What ours has today: four nav links (Product, Pricing, Security, Contact), a 3D 
 - [x] **Product** dropdown (one column with a one-line description each; icons not added yet): Site and daily reports, Labour and attendance, Materials and stores, Purchase (indent to PO to GRN), RA billing and measurement book, Finance and budgets, AI assistant. Each links to `/product#…` now and its own page later (T66)
 - [~] **Who it's for** dropdown: by role done, pointing into `/product` until T65; by business (Civil contractor, Builder and developer, EPC and infrastructure, Interior fit-out), linking to T65 pages
 - [ ] **Pricing**, **Resources** (Guides, Templates and calculators from T59/T69, Security), **Contact**
-- [ ] Right side: "Sign in", "See the demo" (T64) as the secondary button, "Book a demo" as primary
+- [x] Right side: "Sign in", "See the demo" (T64) as the secondary button, "Book a demo" as primary. Done 2026-12-10: "See the demo" (`DEMO_LINK` in `site.ts`) opens `/demo` until the T64 sandbox exists, shows only when `NEXT_PUBLIC_DEMO_PASSWORD` is set, and from 1280 px up in the header (narrower, the nav wraps); always in the phone menu
 - [x] Menu items in `NAV_ITEMS` (`site.ts`) as groups, so header and footer read from one list
 - [x] Keyboard and screen reader: dropdowns open on click and Enter, close on Escape and outside click, `aria-expanded`; mobile menu shows the groups as expandable sections
 - [ ] Phone number and WhatsApp link in the mobile menu (T67)
 
 ### T63. Show the real product  `[~]`  P0
 - Why: no competitor sells without showing screens; a contractor trusts what looks like their own work (a DPR, a stock register, an RA bill), not an illustration
-- [ ] (Using the existing seed from `docs/DEMO_MODE.md` for now; add RA bills to it so the billing screen can be captured.) Seed a "Shree Ganesh Constructions" demo organization with two realistic projects (residential tower, road work), believable Indian vendors, materials, a month of daily reports, POs, GRNs and two RA bills. Reuse it for T64
-- [x] `apps/frontend/scripts/capture-screens.mjs` (`pnpm --filter @sitepilot/frontend capture:screens`): logs into the demo org and saves desktop (1440) and phone (390) screenshots of: org dashboard, project overview, daily report on a phone, material request on a phone, PO with its GRNs, stock by warehouse, RA bill abstract, AI answer. Re-run before each release so screens never go stale
+- [~] (Using the existing seed from `docs/DEMO_MODE.md` for now. Done 2026-12-10: the seed creates its own demo owner and organization on an empty database, and RA bills are seeded (`prisma/seed-billing.ts`: 2 client contracts, 6 bills in draft, submitted and certified, with receipts), so the billing screen can be captured.) Seed a "Shree Ganesh Constructions" demo organization with two realistic projects (residential tower, road work), believable Indian vendors, materials, a month of daily reports, POs, GRNs and two RA bills. Reuse it for T64
+- [x] `apps/frontend/scripts/capture-screens.mjs` (`pnpm --filter @sitepilot/frontend capture:screens`): logs into the demo org and saves desktop (1440) and phone (390) screenshots of: org dashboard, project overview, daily report on a phone, material request on a phone, PO with its GRNs, stock by warehouse, RA bill abstract, AI answer. Re-run before each release so screens never go stale. First full capture 2026-12-10 from the seeded demo org (all 11 screens, in `public/product/`); the RA bill lookup now calls `/ra-bills` without `limit` (the API rejects it) and picks a certified bill
 - [x] `ProductShot` component: browser or phone frame, `next/image` (WebP, lazy, fixed aspect ratio so nothing jumps), phone frame when taller than wide (numbered callouts not done yet)
 - [x] Hero: put the dashboard screenshot (with a phone showing the daily report in front of it) as the main visual. Keep the 3D building only if it still earns its place as a smaller element; it costs load time and says nothing about the product (done: the 3D building shows only until `dashboard` has been captured)
 - [x] Procurement chain section: each step shows the actual screen for that step beside the data rows
 - [x] Product page: one screenshot per area
-- [ ] Open Graph image built from the dashboard shot (ties in with T23)
+- [x] Open Graph image built from the dashboard shot (ties in with T23). Done 2026-12-10: `app/opengraph-image.tsx` (1200×630, wordmark, hero line and the captured dashboard; text only if no capture), prerendered at build time; `twitter:card` is `summary_large_image`; the middleware lets crawlers fetch it signed out
 
 ### T64. Try it without talking to sales  `[ ]`  P1
 - Why: Buildertrend gives a self-serve guided tour and a video demo; our "Start free" asks for a signup before a visitor has seen anything. Mid-size owners often want to look first and call later
 - Recommended order (cheapest first, each useful on its own):
 - [ ] **90-second video** recorded on the demo org: material request on a phone, approval, PO, GRN, stock, RA bill. Hindi and English voice-over, burnt-in captions (most watch muted). Self-hosted MP4 with a poster frame; no autoplay with sound
 - [ ] **Clickable tour** of 6–8 steps on the home page (screenshots from T63 with hotspots, built in-house; no third-party tour script). Steps follow one story: 40 t of TMT from site request to paid invoice, which is already the home page's story
-- [ ] **Live sandbox**: "See the demo" signs the visitor into a copy of the demo org as a viewer-plus role (can create a daily report, a material request and a PO; cannot invite, export, or send email). One sandbox org per visitor session, deleted after 24 hours by a background job; AI calls capped per sandbox. A banner says "Demo company, changes are deleted tomorrow" with "Start with your own projects" and "Book a demo" buttons. See `docs/DEMO_MODE.md` (no front-end demo mode today, so this is a real tenant, not mock data)
+- [ ] **Live sandbox** (a first step exists: `/demo` signs in to the shared seeded demo org by role when `NEXT_PUBLIC_DEMO_PASSWORD` is set; fine for local demos, not for public visitors, who would all share one org with full rights): "See the demo" signs the visitor into a copy of the demo org as a viewer-plus role (can create a daily report, a material request and a PO; cannot invite, export, or send email). One sandbox org per visitor session, deleted after 24 hours by a background job; AI calls capped per sandbox. A banner says "Demo company, changes are deleted tomorrow" with "Start with your own projects" and "Book a demo" buttons. See `docs/DEMO_MODE.md` (no front-end demo mode today, so this is a real tenant, not mock data)
 - [ ] Ask for name and phone only after the tour or sandbox, not before (Buildertrend gates both behind a form; we use openness as the difference)
 - [ ] Track tour completion and sandbox starts (T23 analytics)
 

@@ -3,7 +3,7 @@ import { Skeleton } from '@sitepilot/ui';
 
 export default function BillingLoading(): React.ReactElement {
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div className="space-y-2">
           <Skeleton className="h-8 w-40 rounded-md" />

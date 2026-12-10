@@ -1,3 +1,4 @@
+import type { OrganizationPlan } from '@prisma/client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AiKeySource, AiProvider } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
@@ -19,6 +20,8 @@ export interface TenantSummary {
   name: string;
   slug: string;
   createdAt: Date;
+  plan: OrganizationPlan;
+  trialEndsAt: Date | null;
   memberCount: number;
   projectCount: number;
   aiMode: 'OWN_KEY' | 'PLATFORM' | 'NONE';
@@ -99,7 +102,7 @@ export class PlatformAiService {
       this.prisma.organization.findMany({
         orderBy: { createdAt: 'desc' },
         select: {
-          id: true, name: true, slug: true, createdAt: true,
+          id: true, name: true, slug: true, createdAt: true, plan: true, trialEndsAt: true,
           _count: { select: { members: true, projects: { where: { deletedAt: null } } } },
           aiSetting: { select: { activeProvider: true } },
         },
@@ -116,6 +119,8 @@ export class PlatformAiService {
         name: organization.name,
         slug: organization.slug,
         createdAt: organization.createdAt,
+        plan: organization.plan,
+        trialEndsAt: organization.trialEndsAt,
         memberCount: organization._count.members,
         projectCount: organization._count.projects,
         aiMode,

@@ -38,7 +38,7 @@ function TransferDrawerBody({ transfer }: { transfer: TransferDetail }): React.R
 
       {/* Body */}
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-5 space-y-5">
+        <div className="p-4 sm:p-5 space-y-5">
           {/* Timeline */}
           <div className="rounded-xl border bg-card p-4">
             <h4 className="text-sm font-semibold mb-3">Timeline</h4>
@@ -120,12 +120,12 @@ export function TransferDrawer({ transferId, open, onClose }: TransferDrawerProp
         </button>
 
         {isError ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-5 sm:p-8 text-center">
             <AlertTriangle className="h-8 w-8 text-red-500" />
             <p className="text-sm text-muted-foreground">Unable to load this transfer. Please try again.</p>
           </div>
         ) : isLoading || !transfer ? (
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <Skeleton className="h-16 w-full rounded-xl" />
             <Skeleton className="h-32 w-full rounded-xl" />
             <Skeleton className="h-40 w-full rounded-xl" />

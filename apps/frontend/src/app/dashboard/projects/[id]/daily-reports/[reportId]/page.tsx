@@ -30,7 +30,7 @@ export default function DailyReportDetailPage({
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
         <Skeleton className="h-40 w-full rounded-xl" />
@@ -59,7 +59,7 @@ export default function DailyReportDetailPage({
     <motion.div
       initial={false}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-4xl mx-auto space-y-6 pb-10"
+      className="max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-10"
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -71,7 +71,7 @@ export default function DailyReportDetailPage({
             <ArrowLeft className="mr-1 h-4 w-4" /> Back to Reports
           </Link>
           <h2 className="text-2xl font-bold tracking-tight">
-            Daily Report — {format(new Date(report.date), 'MMM dd, yyyy')}
+            Daily Report - {format(new Date(report.date), 'MMM dd, yyyy')}
           </h2>
           <div className="flex items-center gap-3 mt-1">
             <DailyReportStatusBadge status={report.status} />
@@ -95,7 +95,7 @@ export default function DailyReportDetailPage({
             <Calendar className="h-4 w-4 text-muted-foreground" /> Overview
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-6">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 p-4 sm:p-6">
           <div>
             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">Date</p>
             <p className="font-semibold">{format(new Date(report.date), 'EEEE, MMM dd, yyyy')}</p>
@@ -104,7 +104,7 @@ export default function DailyReportDetailPage({
             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">Weather</p>
             <p className="font-semibold flex items-center gap-1.5">
               <CloudRain className="h-4 w-4 text-blue-400" />
-              {report.weather ?? '—'}
+              {report.weather ?? '-'}
             </p>
           </div>
           <div>
@@ -130,7 +130,7 @@ export default function DailyReportDetailPage({
               <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Work Completed
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <p className="text-sm leading-relaxed whitespace-pre-line">{report.workCompleted}</p>
           </CardContent>
         </Card>
@@ -143,27 +143,27 @@ export default function DailyReportDetailPage({
             <Users className="h-4 w-4 text-muted-foreground" /> Labour
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="rounded-lg bg-muted/40 p-4 text-center">
-              <p className="text-2xl font-bold">{report.labourCount}</p>
+              <p className="text-xl sm:text-2xl font-bold">{report.labourCount}</p>
               <p className="text-xs text-muted-foreground mt-1">Total on Site</p>
             </div>
             {labourDetails?.skilled != null && (
               <div className="rounded-lg bg-muted/40 p-4 text-center">
-                <p className="text-2xl font-bold">{labourDetails.skilled}</p>
+                <p className="text-xl sm:text-2xl font-bold">{labourDetails.skilled}</p>
                 <p className="text-xs text-muted-foreground mt-1">Skilled</p>
               </div>
             )}
             {labourDetails?.unskilled != null && (
               <div className="rounded-lg bg-muted/40 p-4 text-center">
-                <p className="text-2xl font-bold">{labourDetails.unskilled}</p>
+                <p className="text-xl sm:text-2xl font-bold">{labourDetails.unskilled}</p>
                 <p className="text-xs text-muted-foreground mt-1">Unskilled</p>
               </div>
             )}
             {labourDetails?.supervisors != null && (
               <div className="rounded-lg bg-muted/40 p-4 text-center">
-                <p className="text-2xl font-bold">{labourDetails.supervisors}</p>
+                <p className="text-xl sm:text-2xl font-bold">{labourDetails.supervisors}</p>
                 <p className="text-xs text-muted-foreground mt-1">Supervisors</p>
               </div>
             )}
@@ -173,7 +173,7 @@ export default function DailyReportDetailPage({
 
       {/* Materials & Equipment */}
       {(materials.length > 0 || equipment.length > 0) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           {materials.length > 0 && (
             <Card>
               <CardHeader className="border-b bg-muted/20">
@@ -192,7 +192,7 @@ export default function DailyReportDetailPage({
                   <tbody className="divide-y">
                     {materials.map((m, i) => (
                       <tr key={i}>
-                        <td className="px-4 py-2.5">{m.material ?? '—'}</td>
+                        <td className="px-4 py-2.5">{m.material ?? '-'}</td>
                         <td className="px-4 py-2.5 text-right text-muted-foreground">
                           {m.quantity} {m.unit}
                         </td>
@@ -222,7 +222,7 @@ export default function DailyReportDetailPage({
                   <tbody className="divide-y">
                     {equipment.map((e, i) => (
                       <tr key={i}>
-                        <td className="px-4 py-2.5">{e.name ?? '—'}</td>
+                        <td className="px-4 py-2.5">{e.name ?? '-'}</td>
                         <td className="px-4 py-2.5 text-right text-muted-foreground">{e.hours}h</td>
                       </tr>
                     ))}
@@ -243,7 +243,7 @@ export default function DailyReportDetailPage({
               <Badge variant="destructive" className="ml-1">{issues.length}</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-3">
+          <CardContent className="p-4 sm:p-6 space-y-3">
             {issues.map((issue, i) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
                 <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
@@ -269,7 +269,7 @@ export default function DailyReportDetailPage({
               <FileText className="h-4 w-4 text-muted-foreground" /> Remarks
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
               {report.remarks}
             </p>
@@ -285,7 +285,7 @@ export default function DailyReportDetailPage({
               <Paperclip className="h-4 w-4 text-muted-foreground" /> Photos & Attachments
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <ReportAttachmentList
               projectId={params.id}
               reportId={report.id}

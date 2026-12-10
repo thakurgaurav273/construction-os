@@ -53,7 +53,7 @@ export function ProjectOverview({ projects, totalProjects }: { projects: Dashboa
                 </div>
                 <div className="hidden space-y-0.5 text-right sm:block">
                   <div className="text-xs text-muted-foreground">Spent / Budget</div>
-                  <div className="text-sm font-medium">{formatCrore(project.spent)} / {formatCrore(project.budget)}</div>
+                  <div className="text-sm font-medium">{formatCrore(project.spent ?? 0)} / {formatCrore(project.budget)}</div>
                 </div>
               </Link>
             ))}

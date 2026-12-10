@@ -52,7 +52,7 @@ export function SheetDropZone({ onFile, reading, disabled = false, disabledReaso
         accept(event.dataTransfer.files[0]);
       }}
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center transition-colors',
+        'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 sm:px-6 py-12 text-center transition-colors',
         dragging ? 'border-primary bg-primary/5' : 'bg-muted/20',
       )}
     >

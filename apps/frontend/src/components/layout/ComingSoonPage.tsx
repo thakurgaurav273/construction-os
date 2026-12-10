@@ -39,7 +39,7 @@ export function ComingSoonPage({
           </motion.div>
 
           <div className="flex items-center justify-center gap-3 mb-3">
-            <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
             <Badge variant="secondary" className="text-xs font-semibold tracking-wide">
               Coming Soon
             </Badge>
@@ -50,7 +50,7 @@ export function ComingSoonPage({
           </p>
         </div>
 
-        <div className="bg-card border rounded-xl p-6">
+        <div className="bg-card border rounded-xl p-4 sm:p-6">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">
             Planned Capabilities
           </p>

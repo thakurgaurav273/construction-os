@@ -13,7 +13,7 @@ import { attendanceRateTone, formatLastOnSite, toDisplayStatus } from '@/feature
 import { useCan } from '@/hooks/api/use-access';
 
 function formatTime(timestamp: string | null): string {
-  return timestamp ? format(new Date(timestamp), 'h:mm a') : '—';
+  return timestamp ? format(new Date(timestamp), 'h:mm a') : '-';
 }
 
 export function WorkerAttendanceCard({ worker }: { worker: Worker }): React.ReactElement {

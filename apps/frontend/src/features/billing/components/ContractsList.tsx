@@ -48,7 +48,7 @@ export function ContractsList({ onCreate }: { onCreate?: () => void }): React.Re
                       {contract.status === 'CLOSED' && <Badge variant="secondary" className="ml-2">Closed</Badge>}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {contract.code}{contract.reference && ` · WO/PO ${contract.reference}`} · {contract.party?.name ?? '—'} · {contract.project.name}
+                      {contract.code}{contract.reference && ` · WO/PO ${contract.reference}`} · {contract.party?.name ?? '-'} · {contract.project.name}
                     </p>
                   </div>
                   <DirectionBadge direction={contract.direction} />

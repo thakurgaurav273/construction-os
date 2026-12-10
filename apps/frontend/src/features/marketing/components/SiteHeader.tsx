@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { isNavGroup, NAV_ITEMS, type NavGroup } from '../site';
+import { isDemoLoginEnabled } from '@/features/auth/demo-accounts';
+import { DEMO_LINK, isNavGroup, NAV_ITEMS, type NavGroup } from '../site';
 import { Wordmark } from './Logo';
 import { NavDropdown } from './NavDropdown';
 import { MobileNav } from './MobileNav';
@@ -84,6 +85,15 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               <Link href="/login" className="px-2 py-2 text-[0.9375rem] text-[var(--mk-muted)] hover:text-[var(--mk-ink)]">
                 Sign in
               </Link>
+              {/* From xl up: below 1280 px the nav and three actions wrap onto two lines. */}
+              {isDemoLoginEnabled() && (
+                // The breakpoint sits on a wrapper because .mk-btn sets its own display, which beats `hidden`.
+                <span className="hidden xl:inline-flex">
+                  <Link href={DEMO_LINK.href} className="mk-btn mk-btn-secondary">
+                    {DEMO_LINK.label}
+                  </Link>
+                </span>
+              )}
               <Link href="/contact" className="mk-btn mk-btn-primary">
                 Book a demo
               </Link>

@@ -19,7 +19,7 @@ export function ReportTemplatesGrid({ onGenerate, onSchedule }: ReportTemplatesG
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-52 w-full rounded-xl" />)}
       </div>
     );
@@ -36,7 +36,7 @@ export function ReportTemplatesGrid({ onGenerate, onSchedule }: ReportTemplatesG
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
       {templates.map((template) => {
         const Icon = templateIcon(template.icon);
         return (

@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
 import type { AiAccessRequest, AiAllowance, AiProviderId } from './use-ai';
+import type { OrganizationPlan } from './use-plan';
 
 export interface PlatformTenant {
   id: string;
   name: string;
   slug: string;
   createdAt: string;
+  plan: OrganizationPlan;
+  trialEndsAt: string | null;
   memberCount: number;
   projectCount: number;
   aiMode: 'OWN_KEY' | 'PLATFORM' | 'NONE';
@@ -152,4 +155,38 @@ export function useSaveEmailIntegration() {
 
 export function useRemoveIntegration() {
   return useIntegrationMutation((kind: 'storage' | 'email') => apiClient.delete(`/platform/integrations/${kind}`));
+}
+
+export type DemoRequestStatus = 'NEW' | 'CONTACTED' | 'CLOSED';
+
+export interface DemoRequest {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string | null;
+  role: string | null;
+  projectCount: string | null;
+  message: string;
+  status: DemoRequestStatus;
+  updatedByEmail: string | null;
+  createdAt: string;
+}
+
+export function usePlatformDemoRequests() {
+  return useQuery<DemoRequest[]>({
+    queryKey: [...PLATFORM_KEY, 'demo-requests'],
+    queryFn: async () => unwrap<DemoRequest[]>(await apiClient.get('/platform/demo-requests')),
+  });
+}
+
+export function useUpdateDemoRequestStatus() {
+  return usePlatformMutation(({ id, status }: { id: string; status: DemoRequestStatus }) =>
+    apiClient.patch(`/platform/demo-requests/${id}`, { status }));
+}
+
+/** trialEndsAt: a YYYY-MM-DD day for a Starter trial, null to end it, undefined to leave it. */
+export function useUpdateTenantPlan() {
+  return usePlatformMutation(({ id, plan, trialEndsAt }: { id: string; plan: OrganizationPlan; trialEndsAt?: string | null }) =>
+    apiClient.patch(`/platform/tenants/${id}/plan`, { plan, trialEndsAt }));
 }

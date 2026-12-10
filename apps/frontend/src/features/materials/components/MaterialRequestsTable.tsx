@@ -21,7 +21,7 @@ interface MaterialRequestsTableProps {
 
 function describeMaterials(request: MaterialRequest): string {
   const [first, ...rest] = request.items;
-  if (!first) return '—';
+  if (!first) return '-';
   return rest.length === 0 ? first.name : `${first.name} +${rest.length} more`;
 }
 
@@ -49,7 +49,7 @@ export function MaterialRequestsTable({
             aside={<MaterialRequestStatusBadge status={request.status} />}
             meta={[
               ...(showProject ? [{ label: 'Project', value: request.project.name }] : []),
-              { label: 'Needed by', value: request.neededBy ? formatDate(request.neededBy) : '—' },
+              { label: 'Needed by', value: request.neededBy ? formatDate(request.neededBy) : '-' },
               { label: 'Requested by', value: request.requestedBy.name },
               { label: 'Raised', value: formatDate(request.createdAt) },
             ]}
@@ -101,7 +101,7 @@ export function MaterialRequestsTable({
                     )}
                     <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground whitespace-nowrap">{request.requestedBy.name}</td>
                     <td className="px-4 py-3 hidden sm:table-cell text-xs text-muted-foreground whitespace-nowrap">
-                      {request.neededBy ? formatDate(request.neededBy) : '—'}
+                      {request.neededBy ? formatDate(request.neededBy) : '-'}
                     </td>
                     <td className="px-4 py-3"><MaterialRequestStatusBadge status={request.status} /></td>
                     <td className="px-4 py-3">

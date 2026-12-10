@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import { MATCH_ISSUE_LABELS } from '@/features/finance/constants';
 import type { InvoiceDetail, MatchIssue } from '@/features/finance/types';
 
-const qty = (value: number | null, unit: string): string => (value === null ? '—' : `${value} ${unit}`);
+const qty = (value: number | null, unit: string): string => (value === null ? '-' : `${value} ${unit}`);
 
 function cellTone(issues: MatchIssue[], issue: MatchIssue): string {
   return issues.includes(issue) ? 'text-amber-700 dark:text-amber-400 font-semibold' : '';
@@ -52,7 +52,7 @@ export function InvoiceMatchTable({ invoice }: { invoice: InvoiceDetail }): Reac
                 {isMatched && <td className="text-right py-2 px-2 whitespace-nowrap">{qty(line?.receivedQuantity ?? null, item.unit)}</td>}
                 {isMatched && <td className="text-right py-2 px-2 whitespace-nowrap">{qty(line?.billableQuantity ?? null, item.unit)}</td>}
                 <td className={`text-right py-2 px-2 whitespace-nowrap ${cellTone(issues, 'QTY_EXCEEDS_RECEIVED')}`}>{item.quantity} {item.unit}</td>
-                {isMatched && <td className="text-right py-2 px-2 whitespace-nowrap">{line?.poRate !== null && line?.poRate !== undefined ? formatCurrency(line.poRate) : '—'}</td>}
+                {isMatched && <td className="text-right py-2 px-2 whitespace-nowrap">{line?.poRate !== null && line?.poRate !== undefined ? formatCurrency(line.poRate) : '-'}</td>}
                 <td className={`text-right py-2 px-2 whitespace-nowrap ${cellTone(issues, 'RATE_ABOVE_PO')}`}>
                   {formatCurrency(item.rate)}
                   <span className={`block text-muted-foreground ${cellTone(issues, 'TAX_MISMATCH')}`}>GST {item.taxPercent}%</span>

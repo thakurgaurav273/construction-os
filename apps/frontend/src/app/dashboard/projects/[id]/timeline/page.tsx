@@ -32,7 +32,7 @@ export default function ProjectTimelinePage({ params }: { params: { id: string }
   const total = data?.pages[0]?.total ?? 0;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
       <div>
         <h3 className="text-xl font-semibold tracking-tight">Activity Timeline</h3>
         <p className="text-sm text-muted-foreground">
@@ -42,7 +42,7 @@ export default function ProjectTimelinePage({ params }: { params: { id: string }
 
       {isLoading ? (
         <Card>
-          <CardContent className="p-6 space-y-8">
+          <CardContent className="p-4 sm:p-6 space-y-6 sm:space-y-8">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex gap-4">
                 <Skeleton className="h-8 w-8 rounded-full shrink-0" />
@@ -70,7 +70,7 @@ export default function ProjectTimelinePage({ params }: { params: { id: string }
       ) : (
         <Card>
           <CardContent className="p-0">
-            <div className="relative border-l border-border ml-6 md:ml-8 mt-8 mb-8 space-y-12 py-4">
+            <div className="relative border-l border-border ml-6 md:ml-8 mt-6 sm:mt-8 mb-8 space-y-12 py-4">
               {activities.map((item, i) => {
                 const { icon: Icon, className } = iconFor(item.type);
                 return (
@@ -86,7 +86,7 @@ export default function ProjectTimelinePage({ params }: { params: { id: string }
                       <Icon className="h-4 w-4" />
                     </div>
 
-                    <div className="bg-card border rounded-lg p-5 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="bg-card border rounded-lg p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
                         <h4 className="font-semibold text-lg">{item.title}</h4>
                         <span className="text-xs text-muted-foreground shrink-0">

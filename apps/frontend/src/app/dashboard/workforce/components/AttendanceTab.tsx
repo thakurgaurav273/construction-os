@@ -59,7 +59,7 @@ export function AttendanceTab({ workers, stats, onMarkAttendance }: AttendanceTa
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Today's Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryCards.map(({ label, value, note, icon: Icon, tone }) => (
@@ -71,7 +71,7 @@ export function AttendanceTab({ workers, stats, onMarkAttendance }: AttendanceTa
               </div>
               {value === undefined
                 ? <Skeleton className="h-8 w-12" />
-                : <p className={`text-2xl font-bold ${TONES[tone].value}`}>{value}</p>}
+                : <p className={`text-xl sm:text-2xl font-bold ${TONES[tone].value}`}>{value}</p>}
               <p className="text-xs text-muted-foreground mt-1">{note}</p>
             </CardContent>
           </Card>

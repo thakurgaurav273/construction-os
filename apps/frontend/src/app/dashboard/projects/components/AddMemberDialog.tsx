@@ -78,7 +78,7 @@ export function AddMemberDialog({ projectId, open, onOpenChange }: AddMemberDial
               <SelectContent>
                 {members.map((m) => (
                   <SelectItem key={m.id} value={m.id}>
-                    {m.name} — {m.email}
+                    {m.name} - {m.email}
                   </SelectItem>
                 ))}
               </SelectContent>

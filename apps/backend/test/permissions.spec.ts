@@ -29,6 +29,8 @@ const OPEN_WRITES = new Set([
   // Personal: moves the member's own session to another organization they belong to.
   'AuthController.switchOrganization',
   'InvitationsController.accept',
+  // The public site's Book a demo form: signed out, rate-limited, saves only a sales lead.
+  'PublicDemoRequestsController.create',
   // Personal: a member manages only their own devices and notifications.
   'NotificationsController.registerDevice',
   'NotificationsController.unregisterDevice',

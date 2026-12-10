@@ -27,12 +27,13 @@ const TX_ICONS: Record<InventoryTransactionType, React.ComponentType<{ className
   ISSUE: ArrowUpRight,
   CONSUMPTION: ArrowUpRight,
   TRANSFER_OUT: ArrowUpRight,
+  RETURN_TO_SUPPLIER: ArrowUpRight,
   DAMAGE: AlertTriangle,
   ADJUSTMENT: SlidersHorizontal,
 };
 
 const TYPE_OPTIONS: InventoryTransactionType[] = [
-  'RECEIVE', 'ISSUE', 'CONSUMPTION', 'TRANSFER_IN', 'TRANSFER_OUT', 'ADJUSTMENT', 'RETURN', 'DAMAGE',
+  'RECEIVE', 'ISSUE', 'CONSUMPTION', 'TRANSFER_IN', 'TRANSFER_OUT', 'ADJUSTMENT', 'RETURN', 'DAMAGE', 'RETURN_TO_SUPPLIER',
 ];
 
 function TransactionRow({ tx, index }: { tx: InventoryTransactionListItem; index: number }): React.ReactElement {

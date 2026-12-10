@@ -29,7 +29,7 @@ export function EmptyState({
       initial={false}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        'flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-border/60 bg-muted/20 px-6 py-16',
+        'flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-border/60 bg-muted/20 px-4 sm:px-6 py-16',
         className,
       )}
     >

@@ -59,7 +59,7 @@ export function InvoiceDrawer({ invoiceId, onClose }: InvoiceDrawerProps): React
         </button>
 
         {isLoading && (
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <Skeleton className="h-7 w-48" />
             <Skeleton className="h-4 w-72" />
             {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-32 w-full rounded-xl" />)}
@@ -67,7 +67,7 @@ export function InvoiceDrawer({ invoiceId, onClose }: InvoiceDrawerProps): React
         )}
 
         {isError && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 sm:p-8 text-center">
             <AlertTriangle className="h-8 w-8 text-destructive/60" />
             <p className="text-sm font-medium">Unable to load this invoice.</p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
@@ -98,7 +98,7 @@ export function InvoiceDrawer({ invoiceId, onClose }: InvoiceDrawerProps): React
             </div>
 
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 {showReviewNote && (
                   <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/40 dark:bg-amber-950/20">
                     <MessageSquareWarning className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
@@ -122,7 +122,7 @@ export function InvoiceDrawer({ invoiceId, onClose }: InvoiceDrawerProps): React
                     <Amount label="Invoice date" value={formatDay(invoice.issuedDate)} />
                     <Amount label="Taxable value" value={formatCurrency(invoice.amount)} />
                     <Amount label="GST" value={formatCurrency(invoice.taxAmount)} />
-                    <Amount label="Entered by" value={invoice.createdBy?.name ?? '—'} />
+                    <Amount label="Entered by" value={invoice.createdBy?.name ?? '-'} />
                   </div>
                   {invoice.paidAmount > 0 && (
                     <div className="mt-3 flex items-center gap-3">

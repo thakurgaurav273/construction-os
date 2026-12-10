@@ -18,7 +18,7 @@ export default function ProjectAiPage({ params }: { params: { id: string } }): R
     <div className="mx-auto max-w-4xl space-y-4">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">AI Assistant</h2>
-        <p className="text-muted-foreground">
+        <p className="text-sm sm:text-base text-muted-foreground">
           Ask about {project?.name ?? 'this project'}: progress, budget, daily reports, purchase orders, materials and attendance.
         </p>
       </div>

@@ -11,7 +11,8 @@ export type InventoryTransactionType =
   | 'TRANSFER_OUT'
   | 'CONSUMPTION'
   | 'RETURN'
-  | 'DAMAGE';
+  | 'DAMAGE'
+  | 'RETURN_TO_SUPPLIER';
 
 export type TransferStatus =
   | 'PENDING'

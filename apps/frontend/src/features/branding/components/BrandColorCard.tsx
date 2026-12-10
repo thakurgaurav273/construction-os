@@ -125,7 +125,7 @@ export function BrandColorCard({ organization, canManage }: { organization: Orga
               {valid && (
                 <p className={cn('flex items-center gap-1.5 pb-2 text-xs', tooLight ? 'text-destructive' : 'text-muted-foreground')}>
                   {tooLight && <AlertTriangle className="h-3.5 w-3.5" />}
-                  Contrast on white {contrast.toFixed(1)}:1{tooLight ? ` — too light, needs ${MIN_BRAND_CONTRAST}:1` : ''}
+                  Contrast on white {contrast.toFixed(1)}:1{tooLight ? ` - too light, needs ${MIN_BRAND_CONTRAST}:1` : ''}
                 </p>
               )}
             </div>

@@ -29,8 +29,8 @@ export function AuditEntrySheet({ entry, onClose }: { entry: AuditLogEntry | nul
               <DetailRow label="Action" value={<Badge variant="outline" className="font-mono text-xs">{entry.action}</Badge>} />
               <DetailRow label="Record" value={<span className="font-mono text-xs">{entry.entityType}{entry.entityId ? ` · ${entry.entityId}` : ''}</span>} />
               {entry.projectId && <DetailRow label="Project" value={<span className="font-mono text-xs">{entry.projectId}</span>} />}
-              <DetailRow label="IP address" value={entry.ipAddress ?? '—'} />
-              <DetailRow label="Device" value={<span className="text-xs text-muted-foreground">{entry.userAgent ?? '—'}</span>} />
+              <DetailRow label="IP address" value={entry.ipAddress ?? '-'} />
+              <DetailRow label="Device" value={<span className="text-xs text-muted-foreground">{entry.userAgent ?? '-'}</span>} />
             </dl>
             <div className="mt-6">
               <h4 className="text-sm font-semibold mb-2">Details sent</h4>

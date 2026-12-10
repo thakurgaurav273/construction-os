@@ -62,7 +62,7 @@ function ScheduleCard({ schedule, onEdit, onDelete }: { schedule: ReportSchedule
 
   return (
     <Card className={schedule.enabled ? undefined : 'opacity-70'}>
-      <CardContent className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
+      <CardContent className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${schedule.enabled ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
             <CalendarClock className="h-5 w-5" />

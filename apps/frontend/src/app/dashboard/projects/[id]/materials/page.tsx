@@ -21,7 +21,7 @@ function SummaryStat({ label, value, tone }: { label: string; value: string; ton
   return (
     <div className="rounded-xl border bg-card p-4">
       <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${tone === 'danger' ? 'text-red-600 dark:text-red-400' : ''}`}>{value}</p>
+      <p className={`mt-1 text-xl sm:text-2xl font-bold ${tone === 'danger' ? 'text-red-600 dark:text-red-400' : ''}`}>{value}</p>
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function ProjectMaterialsPage({ params }: { params: { id: string 
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <Skeleton className="h-8 w-64" />
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-20 rounded-xl" />)}
@@ -66,11 +66,11 @@ export default function ProjectMaterialsPage({ params }: { params: { id: string 
   const hasReturnable = items.some((item) => item.consumed > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Materials</h2>
-          <p className="text-muted-foreground">Material issued to this site from stores, tracked against plan.</p>
+          <p className="text-sm sm:text-base text-muted-foreground">Material issued to this site from stores, tracked against plan.</p>
         </div>
         {(canMove || canRequest) && (
           <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export default function ProjectMaterialsPage({ params }: { params: { id: string 
               tone={summary.overPlanCount > 0 ? 'danger' : undefined}
             />
           </div>
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <ProjectMaterialsList lines={items} onPlan={canPlan ? setPlanLine : undefined} />
             <RecentIssuesList issues={recentIssues} />
           </div>

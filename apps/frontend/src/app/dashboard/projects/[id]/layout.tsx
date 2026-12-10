@@ -75,7 +75,7 @@ export default function ProjectDetailLayout({
   return (
     <div className="relative flex flex-1 flex-col md:h-full">
       {/* Desktop: the project header stays put and the tab content scrolls. Phones: the whole page scrolls, so the header doesn't take half the screen. */}
-      <div className="z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:sticky md:top-0">
+      <div className="relative z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:sticky md:top-0">
         {/* Breadcrumb: folds away once the page is scrolled on desktop. */}
         <AnimatePresence initial={false}>
           {!compact && (
@@ -90,10 +90,11 @@ export default function ProjectDetailLayout({
                 <Link href="/dashboard/projects" className="flex items-center transition-colors hover:text-foreground">
                   <ArrowLeft className="mr-1 h-4 w-4" /> Projects
                 </Link>
-                <ChevronRight className="h-4 w-4 shrink-0" />
+                {/* Phones: the title right below already names the project, so the crumb is just the way back. */}
+                <ChevronRight className="hidden h-4 w-4 shrink-0 md:block" />
                 {isLoading
-                  ? <Skeleton className="h-4 w-40" />
-                  : <span className="truncate font-medium text-foreground">{project?.name ?? 'Project'}</span>}
+                  ? <Skeleton className="hidden h-4 w-40 md:block" />
+                  : <span className="hidden truncate font-medium text-foreground md:inline">{project?.name ?? 'Project'}</span>}
               </div>
             </motion.div>
           )}
@@ -103,7 +104,7 @@ export default function ProjectDetailLayout({
         <div className={cn('flex items-start justify-between gap-3 px-4 transition-[padding] duration-200 md:items-center md:px-8', compact ? 'py-2.5' : 'py-4 md:py-5')}>
           <div className="flex min-w-0 items-start gap-3 md:items-center">
             <div className={cn(
-              'flex shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-200',
+              'hidden shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-200 sm:flex',
               compact ? 'h-8 w-8 rounded-lg' : 'h-10 w-10 md:h-12 md:w-12',
             )}>
               <Building2 className={compact ? 'h-4 w-4' : 'h-5 w-5 md:h-6 md:w-6'} />
@@ -114,7 +115,7 @@ export default function ProjectDetailLayout({
                   ? <Skeleton className="h-8 w-56" />
                   : <h1 className={cn('font-bold tracking-tight transition-all duration-200', compact ? 'truncate text-lg' : 'text-xl sm:text-2xl md:text-3xl')}>{project?.name}</h1>}
                 {!isLoading && project && (
-                  <Badge variant={statusVariant(project.status)} className={cn('capitalize', compact ? 'px-2 py-0 text-xs' : 'px-2.5 py-0.5 text-xs md:text-sm')}>
+                  <Badge variant={statusVariant(project.status)} className={cn('hidden capitalize md:inline-flex', compact ? 'px-2 py-0 text-xs' : 'px-2.5 py-0.5 text-xs md:text-sm')}>
                     {statusLabel(project.status)}
                   </Badge>
                 )}
@@ -134,20 +135,24 @@ export default function ProjectDetailLayout({
                     transition={{ duration: 0.18 }}
                     className="overflow-hidden"
                   >
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+                    {/* Phones: status and progress lead, then where and when. */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground sm:text-sm md:gap-x-5">
                       {isLoading ? (
-                        <Skeleton className="h-4 w-72" />
+                        <Skeleton className="h-4 w-full max-w-72" />
                       ) : project ? (
                         <>
+                          <Badge variant={statusVariant(project.status)} className="px-2 py-0 text-xs capitalize md:hidden">
+                            {statusLabel(project.status)}
+                          </Badge>
                           {project.location && (
-                            <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {project.location}</span>
+                            <span className="order-2 flex min-w-0 items-center gap-1.5 md:order-none"><MapPin className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> <span className="truncate">{project.location}</span></span>
                           )}
                           {project.expectedCompletion && (
-                            <span className="flex items-center gap-1.5">
+                            <span className="order-3 flex items-center gap-1.5 md:order-none">
                               <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Due {format(new Date(project.expectedCompletion), 'd MMM yyyy')}
                             </span>
                           )}
-                          <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-500">
+                          <span className="order-1 flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-500 md:order-none">
                             <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {project.progress}% complete
                           </span>
                         </>
@@ -159,13 +164,16 @@ export default function ProjectDetailLayout({
             </div>
           </div>
 
+          {/* Phones: the actions sit beside "Projects" as light icon buttons, so the title gets the full width. */}
           {project && (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="absolute right-4 top-1.5 flex shrink-0 items-center gap-2 md:static">
               {project.status !== 'ARCHIVED' && (
                 <Can permission="project.update">
-                  <Button size={compact ? 'sm' : 'default'} onClick={() => setEditOpen(true)} aria-label="Edit project">
-                    <Pencil className="h-4 w-4 md:mr-1.5" />
-                    <span className="hidden md:inline">Edit Project</span>
+                  <Button variant="outline" size="icon" className="h-8 w-8 md:hidden" onClick={() => setEditOpen(true)} aria-label="Edit project">
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button size={compact ? 'sm' : 'default'} className="hidden md:inline-flex" onClick={() => setEditOpen(true)}>
+                    <Pencil className="mr-1.5 h-4 w-4" /> Edit Project
                   </Button>
                 </Can>
               )}
@@ -206,7 +214,7 @@ export default function ProjectDetailLayout({
       </div>
 
       <div className="flex-1 bg-muted/20 p-4 md:overflow-y-auto md:p-8" onScroll={handleContentScroll}>
-        <div className="max-w-7xl mx-auto w-full h-full space-y-6">
+        <div className="max-w-7xl mx-auto w-full h-full space-y-4 sm:space-y-6">
           {project?.status === 'ARCHIVED' && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
               <Archive className="mt-0.5 h-4 w-4 shrink-0" />

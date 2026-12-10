@@ -56,7 +56,7 @@ export default function NotificationsPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8">
       <PageHeader
         title="Notifications"
         description="Approvals, decisions on your requests and team updates in this organization."

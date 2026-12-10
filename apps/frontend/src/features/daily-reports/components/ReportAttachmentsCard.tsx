@@ -64,7 +64,7 @@ export function ReportAttachmentsCard({
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={cn(
-            'border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring',
+            'border-2 border-dashed rounded-xl p-5 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring',
             isDragging && 'bg-muted/50 border-primary',
           )}
         >

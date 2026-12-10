@@ -19,9 +19,9 @@ import { BudgetHeadsTable } from './BudgetHeadsTable';
 function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: 'bad' }): React.ReactElement {
   return (
     <Card>
-      <CardContent className="p-5">
+      <CardContent className="p-4 sm:p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className={`mt-1 text-2xl font-bold tabular-nums ${tone === 'bad' ? 'text-destructive' : ''}`}>{value}</p>
+        <p className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums ${tone === 'bad' ? 'text-destructive' : ''}`}>{value}</p>
         {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
@@ -39,7 +39,7 @@ function BudgetKpis({ budget }: { budget: ProjectBudget }): React.ReactElement {
   const { totals, projectBudget } = budget;
   const unallocated = projectBudget === null ? null : projectBudget - totals.allocated;
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <Kpi
         label="Allocated to heads"
         value={formatCompactINR(totals.allocated)}
@@ -77,8 +77,8 @@ export function ProjectBudgetTab({ projectId }: { projectId: string }): React.Re
   }
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-28 rounded-xl" />)}</div>
+      <div className="space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-28 rounded-xl" />)}</div>
         <Skeleton className="h-72 rounded-xl" />
       </div>
     );
@@ -108,7 +108,7 @@ export function ProjectBudgetTab({ projectId }: { projectId: string }): React.Re
   const addButton = canManage ? <Button onClick={() => setEditing('new')}><Plus className="mr-1.5 h-4 w-4" /> Add head</Button> : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <BudgetKpis budget={budget} />
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">

@@ -18,7 +18,7 @@ export function isAbsentToday(worker: Pick<Worker, 'todayStatus'>): boolean {
 
 /** "Today, 7:32 AM", "Yesterday, 5:30 PM" or "Oct 12, 7:32 AM". */
 export function formatCheckIn(timestamp: string | null): string {
-  if (!timestamp) return '—';
+  if (!timestamp) return '-';
   const date = new Date(timestamp);
   const time = format(date, 'h:mm a');
   if (isToday(date)) return `Today, ${time}`;
@@ -35,7 +35,7 @@ export function formatLastOnSite(worker: Pick<Worker, 'lastCheckInAt' | 'lastOnS
   if (lastCheckInAt && (!lastOnSiteDate || format(new Date(lastCheckInAt), 'yyyy-MM-dd') >= lastOnSiteDate)) {
     return formatCheckIn(lastCheckInAt);
   }
-  if (!lastOnSiteDate) return '—';
+  if (!lastOnSiteDate) return '-';
   const day = parseISO(lastOnSiteDate);
   if (isToday(day)) return 'Today';
   if (isYesterday(day)) return 'Yesterday';

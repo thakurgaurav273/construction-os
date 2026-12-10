@@ -14,7 +14,7 @@ export function ImportSummary({ summary }: { summary: Record<RowAction, number> 
       {TILES.map((tile) => (
         <div key={tile.action} className="rounded-lg border p-4">
           <dt className="text-xs text-muted-foreground">{tile.label}</dt>
-          <dd className={`text-2xl font-semibold tabular-nums ${tile.tone}`}>{summary[tile.action]}</dd>
+          <dd className={`text-xl sm:text-2xl font-semibold tabular-nums ${tile.tone}`}>{summary[tile.action]}</dd>
         </div>
       ))}
     </dl>

@@ -178,7 +178,7 @@ export class ProjectMaterialsService {
       projectId: project.id,
       quantity: input.quantity,
       reference: code,
-      note: input.note ?? `${document.title} — ${project.name}`,
+      note: input.note ?? `${document.title} - ${project.name}`,
       occurredAt: input.issuedOn,
     };
     if (type === MaterialIssueType.ISSUE) await this.ledger.issueToProject(tx, movement);

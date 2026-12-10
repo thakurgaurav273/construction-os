@@ -16,14 +16,14 @@ import { formatCompactINR, formatCurrency } from './procurement-format';
 
 const compact = (value: number | string): string => formatCompactINR(Number(value));
 const truncate = (value: string): string => (value.length > 16 ? `${value.slice(0, 16)}…` : value);
-const days = (value: number | null): string => (value === null ? '—' : `${value.toFixed(1)} days`);
+const days = (value: number | null): string => (value === null ? '-' : `${value.toFixed(1)} days`);
 
 function SummaryCard({ label, value, detail, accent }: { label: string; value: string; detail: string; accent: string }): React.ReactElement {
   return (
     <Card className={accent}>
       <CardContent className="p-4">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-2xl font-bold mt-1">{value}</p>
+        <p className="text-xl sm:text-2xl font-bold mt-1">{value}</p>
         <p className="text-xs text-muted-foreground mt-1">{detail}</p>
       </CardContent>
     </Card>
@@ -35,7 +35,7 @@ export function AnalyticsTab(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-72 w-full rounded-xl" />)}
       </div>
     );
@@ -66,7 +66,7 @@ export function AnalyticsTab(): React.ReactElement {
   const receivedShare = totals.committed ? Math.round((totals.received / totals.committed) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           label="Committed Spend"
@@ -88,7 +88,7 @@ export function AnalyticsTab(): React.ReactElement {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         <AnalyticsChart
           title="Committed vs Received"
           description="Approved order value against goods received, by month"

@@ -23,7 +23,7 @@ function scopeLabel(document: ReportDocument): string {
 
 function ReportBody({ document, currency }: { document: ReportDocument; currency: string }): React.ReactElement {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {document.metrics.map((metric) => (
           <div key={metric.label} className="rounded-lg border p-3">

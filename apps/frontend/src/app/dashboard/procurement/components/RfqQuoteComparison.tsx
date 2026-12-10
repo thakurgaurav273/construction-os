@@ -87,7 +87,7 @@ export function RfqQuoteComparison({ rfq, onRecordQuote }: RfqQuoteComparisonPro
                 {invitation.notes && <p className="text-xs text-muted-foreground mt-0.5 truncate">{invitation.notes}</p>}
               </div>
               <p className="text-sm font-semibold whitespace-nowrap">
-                {invitation.quotedAmount !== null ? formatCurrency(invitation.quotedAmount) : '—'}
+                {invitation.quotedAmount !== null ? formatCurrency(invitation.quotedAmount) : '-'}
               </p>
             </div>
 

@@ -19,7 +19,7 @@ export function MembersTab(): React.ReactElement {
   const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <MembersCard canManage={canManage} canManageRoles={canManageRoles} currentRole={access?.role} assignableRoles={assignableRoles} onInvite={() => setInviteOpen(true)} />
       {canManage && <PendingInvitationsCard />}
       {/* The whole role map is for people who manage the team; everyone else sees their own access. */}

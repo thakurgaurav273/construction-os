@@ -59,7 +59,7 @@ export default function AiCommandCenterPage(): React.ReactElement {
   const unavailable = status?.mode === 'NONE' ? status.blockedReason : null;
 
   return (
-    <div className="mx-auto max-w-5xl flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <div className="mx-auto max-w-5xl flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8">
       <PageHeader
         title={<span className="flex items-center gap-2"><Sparkles className="h-6 w-6 text-violet-500" /> AI Command Center</span>}
         description="What needs attention across your projects, written by AI from live budgets, schedules, approvals, deliveries, stock and attendance."

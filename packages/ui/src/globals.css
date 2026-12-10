@@ -24,6 +24,8 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --radius: 0.5rem;
+    /* Card padding: roomy on larger screens, tighter on phones where width is scarce. */
+    --card-padding: 1rem;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -87,5 +89,19 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --card-padding: 1.5rem;
+    }
+  }
+
+  /* iOS zooms the page into any field under 16px when it is focused; on phones fields use 16px. */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    textarea {
+      font-size: 16px;
+    }
   }
 }

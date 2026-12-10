@@ -64,13 +64,13 @@ export default function DailyReportsPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Daily Reports</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Site progress reports across all projects — review submissions and track what&apos;s pending.
+            Site progress reports across all projects - review submissions and track what&apos;s pending.
           </p>
         </div>
         <Can permission="dailyReport.write">
@@ -86,7 +86,7 @@ export default function DailyReportsPage() {
         />
       </div>
 
-      {/* Summary — each card doubles as a status filter */}
+      {/* Summary - each card doubles as a status filter */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -102,12 +102,12 @@ export default function DailyReportsPage() {
               onClick={() => applyFilter(() => setStatusFilter(statusFilter === card.status ? ALL : card.status))}
             >
               <Card className={cn('transition-colors hover:bg-muted/30', statusFilter === card.status && 'border-primary')}>
-                <CardContent className="p-4">
+                <CardContent className="p-3 sm:p-4">
                   <p className="text-xs text-muted-foreground font-medium">{card.label}</p>
                   {summaryLoading ? (
                     <Skeleton className="h-9 w-12 mt-1" />
                   ) : (
-                    <p className={`text-3xl font-bold mt-1 ${card.color}`}>{summary?.[card.status] ?? 0}</p>
+                    <p className={`text-2xl sm:text-3xl font-bold mt-1 ${card.color}`}>{summary?.[card.status] ?? 0}</p>
                   )}
                 </CardContent>
               </Card>

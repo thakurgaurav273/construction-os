@@ -41,7 +41,7 @@ export function AttendanceRosterForm({ projectId, roster, onSaved }: AttendanceR
     try {
       const saved = await markAttendance.mutateAsync(input);
       const onSite = saved.summary.present + saved.summary.late + saved.summary.halfDay;
-      toast.success(`Attendance saved — ${onSite} on site, ${saved.summary.absent} absent`);
+      toast.success(`Attendance saved - ${onSite} on site, ${saved.summary.absent} absent`);
       onSaved();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Couldn't save attendance. Check your connection and try again."));

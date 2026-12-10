@@ -12,10 +12,11 @@ import { ContractsList } from '@/features/billing/components/ContractsList';
 import { RaBillsList } from '@/features/billing/components/RaBillsList';
 import { ReceivablesList } from '@/features/billing/components/ReceivablesList';
 import { MarginView } from '@/features/billing/components/margin/MarginView';
+import { PriceIndicesTab } from '@/features/billing/components/escalation/PriceIndicesTab';
 import BillingLoading from './loading';
 import { PageAction, PageHeader } from '@/components/shared/PageHeader';
 
-const TABS = ['bills', 'receivables', 'margin', 'contracts', 'clients'] as const;
+const TABS = ['bills', 'receivables', 'margin', 'contracts', 'clients', 'indices'] as const;
 type BillingTab = (typeof TABS)[number];
 
 function isBillingTab(value: string | null): value is BillingTab {
@@ -49,7 +50,7 @@ function BillingContent(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <PageHeader
         title="Billing"
         description="Running account bills against contract BOQs: to your clients, and from your subcontractors."
@@ -63,12 +64,14 @@ function BillingContent(): React.ReactElement {
           {can('finance.view') && <TabsTrigger value="margin">Margin</TabsTrigger>}
           <TabsTrigger value="contracts">Contracts</TabsTrigger>
           <TabsTrigger value="clients">Clients</TabsTrigger>
+          <TabsTrigger value="indices">Price Indices</TabsTrigger>
         </TabsList>
         <TabsContent value="bills" className="mt-4"><RaBillsList onBrowseContracts={() => openTab('contracts')} /></TabsContent>
         <TabsContent value="receivables" className="mt-4"><ReceivablesList /></TabsContent>
         {can('finance.view') && <TabsContent value="margin" className="mt-4"><MarginView /></TabsContent>}
         <TabsContent value="contracts" className="mt-4"><ContractsList onCreate={canManage ? () => setCreateOpen(true) : undefined} /></TabsContent>
         <TabsContent value="clients" className="mt-4"><ClientsList canManage={canManage} /></TabsContent>
+        <TabsContent value="indices" className="mt-4"><PriceIndicesTab canManage={canManage} /></TabsContent>
       </Tabs>
 
       <ContractFormDialog

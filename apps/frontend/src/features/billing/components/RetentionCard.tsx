@@ -42,7 +42,7 @@ export function RetentionCard({ contract }: { contract: ContractDetail }): React
           ].map((figure) => (
             <div key={figure.label}>
               <p className="text-xs text-muted-foreground">{figure.label}</p>
-              <p className="text-lg font-semibold tabular-nums">{formatAmount(figure.value)}</p>
+              <p className="text-base font-semibold tabular-nums sm:text-lg">{formatAmount(figure.value)}</p>
             </div>
           ))}
         </div>

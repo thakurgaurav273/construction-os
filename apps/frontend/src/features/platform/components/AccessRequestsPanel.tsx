@@ -61,7 +61,7 @@ export function AccessRequestsPanel(): React.ReactElement {
               {request.reason && <p className="text-sm">&ldquo;{request.reason}&rdquo;</p>}
               {request.status === 'APPROVED' && (
                 <p className="text-xs text-muted-foreground">
-                  Granted {request.grantedRequests} until {request.expiresAt ? format(new Date(request.expiresAt), 'dd MMM yyyy') : '—'} by {request.decidedByEmail}
+                  Granted {request.grantedRequests} until {request.expiresAt ? format(new Date(request.expiresAt), 'dd MMM yyyy') : '-'} by {request.decidedByEmail}
                 </p>
               )}
               {request.status === 'REJECTED' && <p className="text-xs text-muted-foreground">Declined by {request.decidedByEmail}: {request.decisionNote}</p>}

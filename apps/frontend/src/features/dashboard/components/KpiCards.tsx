@@ -17,11 +17,11 @@ function KpiCard({ title, icon: Icon, value, hint, href }: KpiCardProps): React.
   const card = (
     <Card className="h-full transition-shadow hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-xs sm:text-sm font-medium leading-tight text-muted-foreground">{title}</CardTitle>
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold tabular-nums">{value}</div>
+        <div className="text-xl sm:text-2xl font-bold tabular-nums">{value}</div>
         <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
       </CardContent>
     </Card>
@@ -33,7 +33,7 @@ function KpiCard({ title, icon: Icon, value, hint, href }: KpiCardProps): React.
 export function KpiCards({ stats }: { stats: DashboardStats }): React.ReactElement {
   const firstQueue = stats.approvals.queues[0];
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <KpiCard
         title="Active Projects"
         icon={Building2}

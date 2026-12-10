@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
+import { downloadWorkbook } from '@/lib/download-workbook';
 import {
   multipart, sheetForm, type ExistingRecordPolicy, type ImportEntityDefinition, type ImportTemplate, type SheetAnalysis, type TemplateInput,
 } from '@/hooks/api/use-data-import';
@@ -88,13 +89,7 @@ export function useExportBill() {
   return useMutation({
     mutationFn: async (billId: string): Promise<string> => {
       const { fileName, contentBase64 } = unwrap<{ fileName: string; contentBase64: string }>(await apiClient.get(`/ra-bills/${billId}/export`));
-      const bytes = Uint8Array.from(atob(contentBase64), (char) => char.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadWorkbook(fileName, contentBase64);
       return fileName;
     },
   });

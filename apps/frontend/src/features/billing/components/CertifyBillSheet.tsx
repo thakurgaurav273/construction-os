@@ -62,7 +62,7 @@ export function CertifyBillSheet({ bill, open, onOpenChange }: CertifyBillSheetP
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
         <form onSubmit={handleSubmit(onSubmit)} className="flex h-full flex-col" noValidate>
-          <div className="space-y-1 border-b p-6 pr-12">
+          <div className="space-y-1 border-b p-4 sm:p-6 pr-12">
             <SheetTitle>{toClient ? `Record client certification · ${bill.code}` : `Certify ${bill.code}`}</SheetTitle>
             <p className="text-sm text-muted-foreground">
               {toClient
@@ -78,7 +78,7 @@ export function CertifyBillSheet({ bill, open, onOpenChange }: CertifyBillSheetP
                 const held = Math.max(0, line.claimedQuantity - (Number(entry.certifiedQuantity) || 0));
                 const lineErrors = errors.lines?.[index];
                 return (
-                  <li key={entry.contractItemId} className="space-y-2 px-6 py-4">
+                  <li key={entry.contractItemId} className="space-y-2 px-4 sm:px-6 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium">Item {line.itemNo}</p>
@@ -100,7 +100,7 @@ export function CertifyBillSheet({ bill, open, onOpenChange }: CertifyBillSheetP
                 );
               })}
             </ul>
-            <div className="space-y-4 px-6 pb-6">
+            <div className="space-y-4 px-4 sm:px-6 pb-6">
               {toClient && (
                 <FormField label="Our tax invoice number (optional)" htmlFor="certify-invoice" hint="The GST invoice you raise on the client for this bill.">
                   <Input id="certify-invoice" placeholder="INV/2026-27/014" {...register('invoiceNumber')} />
@@ -113,7 +113,7 @@ export function CertifyBillSheet({ bill, open, onOpenChange }: CertifyBillSheetP
           </ScrollArea>
           <div className="flex items-center justify-between gap-3 border-t p-4">
             <div className="text-sm">
-              <p className="text-muted-foreground">Certified gross</p>
+              <p className="text-sm sm:text-base text-muted-foreground">Certified gross</p>
               <p className="font-semibold">{formatAmount(Math.round(certifiedGross * 100) / 100)}</p>
             </div>
             <div className="flex gap-2">

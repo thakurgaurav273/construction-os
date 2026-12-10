@@ -79,11 +79,11 @@ export function CashFlowTab({ cashFlow, summary }: CashFlowTabProps): React.Reac
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Burn rate</CardTitle><CardDescription>Average monthly outflow</CardDescription></CardHeader>
-              <CardContent><p className="text-2xl font-bold">{formatCompactINR(burnRate)}</p></CardContent>
+              <CardContent><p className="text-xl sm:text-2xl font-bold">{formatCompactINR(burnRate)}</p></CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Budget runway</CardTitle><CardDescription>Months of remaining budget at current burn</CardDescription></CardHeader>
-              <CardContent><p className="text-2xl font-bold">{runway === null ? '—' : `${runway} months`}</p></CardContent>
+              <CardContent><p className="text-xl sm:text-2xl font-bold">{runway === null ? '-' : `${runway} months`}</p></CardContent>
             </Card>
           </div>
           <Card>

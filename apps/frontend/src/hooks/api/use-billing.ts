@@ -12,7 +12,7 @@ function unwrap<T>(res: { data: { data?: T } & T }): T {
 }
 
 /** A bill change moves its contract's totals and every list, so writes refresh the whole billing namespace. */
-function useBillingMutation<TInput, TResult>(request: (input: TInput) => Promise<TResult>) {
+export function useBillingMutation<TInput, TResult>(request: (input: TInput) => Promise<TResult>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,

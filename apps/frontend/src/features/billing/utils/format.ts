@@ -18,3 +18,19 @@ export function formatPeriod(from: string, to: string): string {
   const day = (value: string): string => new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return `${day(from)} – ${day(to)}`;
 }
+
+/** "2026-04" → "Apr 2026". Index months are stored as the first of the month in UTC. */
+export function formatMonth(month: string): string {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** "Apr – Jun 2026", or one month on its own. */
+export function formatMonthRange(from: string, to: string): string {
+  if (from === to) return formatMonth(from);
+  return `${formatMonth(from)} – ${formatMonth(to)}`;
+}
+
+/** Indices carry up to four decimals; trailing zeros are dropped. */
+export function formatIndex(value: number): string {
+  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 4 }).format(value);
+}

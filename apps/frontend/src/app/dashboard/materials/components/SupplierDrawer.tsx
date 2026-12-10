@@ -73,7 +73,7 @@ export function SupplierDrawer({ supplier, open, onClose }: SupplierDrawerProps)
 
             {/* Body */}
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 <div className="rounded-xl border bg-card p-4">
                   <h4 className="text-sm font-semibold flex items-center gap-1.5 mb-3">
                     <User className="h-4 w-4 text-muted-foreground" /> Contact

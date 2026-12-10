@@ -23,17 +23,17 @@ export default function ProjectTeamPage({ params }: { params: { id: string } }) 
   const canManage = useCan()('project.members.manage') && !isArchived;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-semibold tracking-tight">Project Team</h3>
         {canManage && <Button onClick={() => setAddOpen(true)}>Add Member</Button>}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i} className="h-full">
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-4 sm:p-6 space-y-4">
                 <Skeleton className="h-16 w-16 rounded-full" />
                 <Skeleton className="h-5 w-32" />
                 <Skeleton className="h-4 w-24" />
@@ -60,7 +60,7 @@ export default function ProjectTeamPage({ params }: { params: { id: string } }) 
         <motion.div
           initial={false}
           animate={{ opacity: 1 }}
-          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {members.map((member, i) => (
             <motion.div
@@ -69,7 +69,7 @@ export default function ProjectTeamPage({ params }: { params: { id: string } }) 
               animate={{ opacity: 1, y: 0 }}
             >
               <Card className="h-full hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex justify-between items-start">
                     <UserAvatar name={member.user.name} avatar={member.user.avatar} className="mb-4 h-16 w-16" fallbackClassName="text-xl" />
                     {canManage && <ProjectMemberMenu projectId={params.id} member={member} />}

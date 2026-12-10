@@ -117,7 +117,7 @@ export function RfqTab({ rfqs, onSelect }: RfqTabProps): React.ReactElement {
                 ),
               },
               { label: 'Category', value: rfq.category },
-              { label: 'Est. Value', value: rfq.estimatedValue ? formatCompactINR(rfq.estimatedValue) : '—' },
+              { label: 'Est. Value', value: rfq.estimatedValue ? formatCompactINR(rfq.estimatedValue) : '-' },
             ]}
           />
         )}
@@ -169,7 +169,7 @@ export function RfqTab({ rfqs, onSelect }: RfqTabProps): React.ReactElement {
                         <p className="text-xs text-muted-foreground max-w-[220px] truncate">{rfq.title}</p>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell">
-                        <p className="text-xs text-muted-foreground max-w-[160px] truncate">{rfq.project?.name ?? '—'}</p>
+                        <p className="text-xs text-muted-foreground max-w-[160px] truncate">{rfq.project?.name ?? '-'}</p>
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant="secondary" className="text-xs whitespace-nowrap">{rfq.category}</Badge>
@@ -197,7 +197,7 @@ export function RfqTab({ rfqs, onSelect }: RfqTabProps): React.ReactElement {
                         </span>
                       </td>
                       <td className="px-4 py-3 hidden xl:table-cell text-xs font-medium whitespace-nowrap">
-                        {rfq.estimatedValue ? formatCompactINR(rfq.estimatedValue) : '—'}
+                        {rfq.estimatedValue ? formatCompactINR(rfq.estimatedValue) : '-'}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge kind="rfq" value={rfq.status} />

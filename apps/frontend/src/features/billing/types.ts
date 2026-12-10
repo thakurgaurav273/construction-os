@@ -1,4 +1,5 @@
 /** Mirrors the backend billing module (contract.mapper.ts, ra-bill.mapper.ts). Dates arrive as ISO strings. */
+import type { ContractVariationsSummary } from './variation-types';
 
 export type ContractDirection = 'CLIENT' | 'SUBCONTRACT';
 export type ContractStatus = 'ACTIVE' | 'CLOSED';
@@ -78,6 +79,10 @@ export interface ContractItem {
   rate: number;
   amount: number;
   isExtra: boolean;
+  /** Quantity at award, once an approved variation changed it. */
+  originalQuantity: number | null;
+  /** Approved variation orders that added or changed this item. */
+  variationCodes: string[];
   certifiedQuantity: number;
   inUse: boolean;
   /** On a subcontract: the client BOQ line this delivers. */
@@ -112,6 +117,7 @@ export interface ContractDetail extends ContractSummary {
   retention: Retention;
   /** Material issued to the subcontractor (subcontracts only). */
   materials: { issuedValue: number; recoveredValue: number; pendingValue: number } | null;
+  variations: ContractVariationsSummary;
 }
 
 export interface ContractInput {

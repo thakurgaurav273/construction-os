@@ -3,12 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { FileText, Users, DollarSign, Clock, CheckCircle2, AlertTriangle, ArrowRight, TrendingUp, ShoppingCart } from 'lucide-react';
+import { FileText, Users, IndianRupee, Clock, CheckCircle2, AlertTriangle, ArrowRight, TrendingUp, ShoppingCart } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge, Progress, Button, Skeleton } from '@sitepilot/ui';
 import { useProject } from '@/hooks/api/use-projects';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { formatCrore } from '@/features/dashboard/format';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -41,11 +42,6 @@ function activityBg(type: string) {
   return 'bg-primary/10';
 }
 
-function formatCrore(n: number | null | undefined) {
-  if (!n) return '-';
-  return `₹${(n / 10_000_000).toFixed(2)} Cr`;
-}
-
 function roleLabel(role: string) {
   const map: Record<string, string> = {
     MANAGER: 'Project Manager', ENGINEER: 'Engineer', VIEWER: 'Viewer',
@@ -59,9 +55,9 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
         <div className="xl:col-span-2"><Skeleton className="h-64 rounded-xl" /></div>
-        <div className="space-y-6"><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /></div>
+        <div className="space-y-4 sm:space-y-6"><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /></div>
         <div className="xl:col-span-2"><Skeleton className="h-64 rounded-xl" /></div>
         <Skeleton className="h-64 rounded-xl" />
       </div>
@@ -72,7 +68,7 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
         <p className="text-lg font-semibold">Failed to load project</p>
-        <p className="text-muted-foreground mt-1">Please try refreshing the page.</p>
+        <p className="text-sm sm:text-base text-muted-foreground mt-1">Please try refreshing the page.</p>
       </div>
     );
   }
@@ -81,7 +77,7 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
   const manager = project.members?.find((m) => m.role === 'MANAGER');
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
       {/* About */}
       <motion.div variants={itemVariants} className="xl:col-span-2">
         <Card className="h-full">
@@ -89,29 +85,29 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
             <CardTitle>About the Project</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground leading-relaxed">{project.description ?? 'No description provided.'}</p>
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-6 border-t pt-6">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{project.description ?? 'No description provided.'}</p>
+            <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 border-t pt-4 sm:pt-6">
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Status</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Status</p>
                 <Badge variant={statusVariant(project.status)} className="capitalize">
                   {project.status.replace('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
                 </Badge>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Start Date</p>
-                <p className="font-medium">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Start Date</p>
+                <p className="text-sm sm:text-base font-medium">
                   {project.startDate ? format(new Date(project.startDate), 'MMM dd, yyyy') : '-'}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Completion</p>
-                <p className="font-medium">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Completion</p>
+                <p className="text-sm sm:text-base font-medium">
                   {project.expectedCompletion ? format(new Date(project.expectedCompletion), 'MMM dd, yyyy') : '-'}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Client</p>
-                <p className="font-medium">{project.clientName ?? '-'}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Client</p>
+                <p className="text-sm sm:text-base font-medium">{project.clientName ?? '-'}</p>
               </div>
             </div>
           </CardContent>
@@ -119,16 +115,16 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
       </motion.div>
 
       {/* Financials & Progress */}
-      <motion.div variants={itemVariants} className="space-y-6">
+      <motion.div variants={itemVariants} className="space-y-4 sm:space-y-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground flex items-center">
-              <DollarSign className="mr-2 h-4 w-4" /> Financials
+              <IndianRupee className="mr-2 h-4 w-4" /> Financials
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCrore(project.spent)}{' '}
+            <div className="text-xl sm:text-2xl font-bold">
+              {formatCrore(project.spent ?? 0)}{' '}
               <span className="text-sm font-normal text-muted-foreground">/ {formatCrore(project.budget)}</span>
             </div>
             <Progress value={budgetPct} className="h-2 mt-3" />
@@ -143,7 +139,7 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl sm:text-2xl font-bold">
               {project.progress}%{' '}
               <span className="text-sm font-normal text-muted-foreground">completed</span>
             </div>
@@ -155,12 +151,12 @@ export default function ProjectOverviewPage({ params }: { params: { id: string }
       {/* Recent Activity */}
       <motion.div variants={itemVariants} className="xl:col-span-2">
         <Card className="h-full">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
+          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
+            <div className="min-w-0 space-y-1.5">
               <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Latest events for {project.name}</CardDescription>
+              <CardDescription className="truncate">Latest events for {project.name}</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" size="sm" className="shrink-0" asChild>
               <Link href={`/dashboard/projects/${params.id}/timeline`}>
                 View All <ArrowRight className="ml-2 h-4 w-4" />
               </Link>

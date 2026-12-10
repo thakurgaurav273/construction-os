@@ -17,7 +17,7 @@ function ImportWizardFromQuery(): React.ReactElement {
 
 export default function ImportsPage(): React.ReactElement {
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <div className="mx-auto w-full max-w-5xl flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8">
       <PageHeader
         title="Import data"
         description="Bring in materials, vendors, opening stock and purchase orders from your own spreadsheets. SitePilot learns each layout once and reuses it."

@@ -211,7 +211,7 @@ export function DirectoryTab({ workers, onSelectWorker }: DirectoryTabProps): Re
                     <td className="px-4 py-3 hidden xl:table-cell">
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Phone className="h-3 w-3" />
-                        <span className="whitespace-nowrap">{worker.phone ?? '—'}</span>
+                        <span className="whitespace-nowrap">{worker.phone ?? '-'}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -222,7 +222,7 @@ export function DirectoryTab({ workers, onSelectWorker }: DirectoryTabProps): Re
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className={`text-xs font-semibold ${attendanceRateTone(worker.attendanceRate)}`}>
-                        {worker.attendanceRate === null ? '—' : `${worker.attendanceRate}%`}
+                        {worker.attendanceRate === null ? '-' : `${worker.attendanceRate}%`}
                       </span>
                     </td>
                     <td className="px-4 py-3 hidden xl:table-cell">

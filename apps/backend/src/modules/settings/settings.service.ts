@@ -1,3 +1,4 @@
+import { PlansService } from '../plans/plans.service';
 import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Invitation, OrgRole, UserStatus } from '@prisma/client';
@@ -12,6 +13,7 @@ export class SettingsService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly config: ConfigService,
+    private readonly plans: PlansService,
   ) {}
 
   private buildInvitationUrl(token: string): string {
@@ -119,6 +121,7 @@ export class SettingsService {
     if (existingInv && existingInv.expiresAt > new Date() && !existingInv.acceptedAt) {
       throw new BadRequestException('Invitation already pending');
     }
+    await this.plans.assertCanAdd(organizationId, 'members');
 
     // Create invitation
     const token = uuidv4();

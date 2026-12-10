@@ -11,6 +11,7 @@ import { RetentionService } from './retention.service';
 import {
   CONTRACT_INCLUDE, ContractDetailView, ContractSummaryView, LoadedContract, toContractDetail, toContractSummary,
 } from './contract.mapper';
+import { summarizeVariations } from './variations/variation.mapper';
 import { AdjustmentRuleDto, ContractQueryDto, CreateContractDto, UpdateContractDto } from './dto/contract.dto';
 
 const toDay = (value: string | null | undefined): Date | null | undefined => {
@@ -47,7 +48,7 @@ export class ContractsService {
   async findOne(id: string, organizationId: string): Promise<ContractDetailView> {
     const contract = await this.findContractOrThrow(id, organizationId);
     const itemIds = contract.items.map((item) => item.id);
-    const [certified, used, retention, materials] = await Promise.all([
+    const [certified, used, retention, materials, variations] = await Promise.all([
       this.prisma.raBillLine.groupBy({
         by: ['contractItemId'],
         where: { contractItemId: { in: itemIds }, bill: { status: 'CERTIFIED' } },
@@ -56,9 +57,27 @@ export class ContractsService {
       this.prisma.raBillLine.findMany({ where: { contractItemId: { in: itemIds } }, select: { contractItemId: true }, distinct: ['contractItemId'] }),
       this.retention.summary(id),
       contract.direction === 'SUBCONTRACT' ? this.recovery.contractSummary(id) : Promise.resolve(null),
+      this.prisma.variationOrder.findMany({
+        where: { contractId: id },
+        select: { code: true, status: true, contractItemId: true, quantity: true, rate: true, approvedQuantity: true, approvedRate: true },
+        orderBy: { code: 'asc' },
+      }),
     ]);
     const certifiedByItem = new Map(certified.map((entry) => [entry.contractItemId, entry._sum.certifiedQuantity?.toNumber() ?? 0]));
-    return toContractDetail(contract, certifiedByItem, new Set(used.map((line) => line.contractItemId)), retention, materials);
+    const variationCodesByItem = new Map<string, string[]>();
+    for (const variation of variations) {
+      if (variation.status !== 'APPROVED' || !variation.contractItemId) continue;
+      variationCodesByItem.set(variation.contractItemId, [...(variationCodesByItem.get(variation.contractItemId) ?? []), variation.code]);
+    }
+    const summary = toContractSummary(contract);
+    return toContractDetail(contract, {
+      certifiedByItem,
+      itemsInUse: new Set(used.map((line) => line.contractItemId)),
+      retention,
+      materials,
+      variations: summarizeVariations(summary.contractValue, variations),
+      variationCodesByItem,
+    });
   }
 
   async create(organizationId: string, userId: string, dto: CreateContractDto): Promise<ContractDetailView> {

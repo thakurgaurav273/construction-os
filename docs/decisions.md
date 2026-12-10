@@ -921,7 +921,7 @@ Access and refresh tokens were returned in response bodies and kept in localStor
 ## Consequences
 
 - Existing refresh tokens were deleted by the migration (they were stored in plain text), so everyone signs in once after deploying.
-- Frontend and API must share a registrable domain (e.g. `app.grovyn.in` and `api.grovyn.in` with `COOKIE_DOMAIN=.grovyn.in`) for the middleware to see the session cookie.
+- Frontend and API must share a registrable domain (e.g. `app.example.com` and `api.example.com` with `COOKIE_DOMAIN=.example.com`) for the middleware to see the session cookie.
 
 ---
 
@@ -2050,6 +2050,162 @@ Below the `md` breakpoint the app showed desktop layouts squeezed: the hamburger
 
 - Detail-heavy financial tables (budget, cash flow, invoice matching) and print layouts keep horizontal scrolling on phones.
 - A list converted to cards renders both views; only one is visible at a time.
+
+---
+
+# ADR-052 - Variation Orders Change the BOQ Only When Approved
+
+**Status**
+
+Accepted
+
+**Date**
+
+2026-12-10
+
+---
+
+## Context
+
+Contracts change after award: new (extra) items and more or less of BOQ items. Bills must only be measured against work the client (or, on a subcontract, we) agreed to, and the contract page must show what the contract was worth at award and what it is worth now.
+
+---
+
+## Decision
+
+- A `VariationOrder` belongs to a contract and is numbered `VO-0001` per contract. It is either a **new item** (own description, unit, rate and rate basis: DSR, market rate analysis or agreed) or a **quantity change** to a BOQ item (a signed change, always at that item's contract rate; excess quantity at a new rate is raised as a new item).
+- Workflow: RAISED (editable) → SUBMITTED → APPROVED (with the approved quantity and, for new items, rate) or REJECTED (with a reason). Each step is audited and appears on the project activity feed. On a subcontract, whoever raised it can't approve it.
+- **Approval is the only step that touches the BOQ.** A new item becomes an extra `ContractItem` with `originalQuantity = 0`; a quantity change updates the item and sets `originalQuantity` to its quantity at award the first time. Raised or submitted variations aren't in the BOQ, so they can't be measured on a bill. A quantity can't be cut below what is already certified.
+- The contract's revised value is the BOQ as it stands. Original value = revised value − approved variations, so the three figures always add up even after direct BOQ edits.
+- Attachments reuse project documents (`entityType = variation_order`), downloaded through the existing document endpoint. They stay once the variation is decided.
+
+---
+
+## Consequences
+
+- Direct BOQ edits still work and are not recorded as variations; teams that want a full trail should use variations after award.
+- A variation's new item can still be removed in the BOQ editor while it is on no bill; the variation then keeps its record without a linked item.
+
+---
+
+# ADR-053 - Plan Limits Block Creation, Never Delete
+
+**Status**
+
+Accepted
+
+**Date**
+
+2026-12-10
+
+---
+
+## Context
+
+The public site offers a free Starter plan and a paid Growth plan with limits on active projects, members and warehouses. Nothing enforced them, and online payments are not built yet.
+
+---
+
+## Decision
+
+- `Organization.plan` (STARTER, GROWTH, ENTERPRISE) and `trialEndsAt`. New signups get Starter with a 14-day trial; while the trial runs, Growth limits apply. When it ends the organization is on Starter without any job running.
+- Limits live in one table (`modules/plans/plan-limits.ts`) and are checked by `PlansService.assertCanAdd` in the services that create the counted thing: projects (create, reopen from completed or cancelled, restore), invitations (members plus pending invitations), invitation acceptance (members only) and stores.
+- Over a limit, nothing is removed or locked. Adding more is refused with a 403 carrying `code: PLAN_LIMIT`, which the app shows with a link to Settings → Plan & Usage.
+- Organizations that existed before plans were moved to Growth, so no current tenant is suddenly blocked.
+- Until payments exist, platform staff change plans and trials from the Tenants tab in `/platform`.
+
+---
+
+## Consequences
+
+- Feature gating by plan (e.g. billing or AI only on Growth) is not enforced; only the three counted limits are.
+- Two simultaneous creates can both pass a check at the limit. Acceptable for limits that exist to prompt an upgrade, not to protect resources.
+
+---
+
+# ADR-054 - Escalation Bills Store Their Own Working
+
+**Status**
+
+Accepted
+
+**Date**
+
+2026-12-10
+
+---
+
+## Context
+
+Government contracts (CPWD clause 10CC and similar state clauses) pay price variation from published monthly indices: V = W × X% × (Iₜ − I₀) ÷ I₀ per component. Contractors work this out by hand in Excel. Indices are revised after publication, and RA bills are reopened and certified again, so the inputs can change after a bill has gone to the client.
+
+---
+
+## Decision
+
+- Indices are an organization-wide table (`PriceIndexSeries`, `PriceIndexValue` by month), entered or imported from Excel, because every contract on the same clause reads the same WPI and CPI-IW figures.
+- Each contract has at most one `EscalationRule`: clause name, base month, and components with a share and an index series.
+- An `EscalationBill` covers whole months. W is the gross of the certified, non-opening RA bills whose period ends in those months, less lines on items added by approved market-rate variations, which carry no escalation. Iₜ is the average of the period's monthly indices.
+- Each RA bill can count in only one escalation bill (unique `EscalationBillSource.raBillId`), and periods cannot overlap.
+- The bill stores its full working: W per RA bill, each component's base and monthly indices, and the amounts. Drafts are recalculated on request; finalising recalculates once more and then fixes the bill, so later index or clause edits never change a bill that has been sent.
+- A negative result (indices fell) is a recovery and is shown as such.
+
+---
+
+## Alternatives
+
+- Compute escalation on the fly from current data: rejected, because revised indices would silently change bills already submitted.
+- Escalate per RA bill instead of per period: rejected, because clauses average indices over the period of work and clients certify escalation separately from RA bills.
+
+---
+
+## Consequences
+
+- Escalation bills are worked out and printed, but not yet posted as receivables or into finance; the amount is recorded on the client's certificate outside SitePilot for now.
+- Only the clause 10CC style formula is supported. Clauses with a fixed threshold (e.g. pay only above 5%) or per-item escalation need a rule option later.
+
+---
+
+# ADR-055 - Material Reconciliation Is Computed, Not Stored
+
+**Status**
+
+Accepted
+
+**Date**
+
+2026-12-10
+
+---
+
+## Context
+
+Clients and auditors ask for theoretical against actual consumption of cement and steel, and free-issue (client-supplied) material must be accounted for before the final bill, with penal recovery on wastage beyond the allowance. Contractors keep this in Excel from norms, RA bills and store registers.
+
+---
+
+## Decision
+
+- Consumption norms are an organization-wide library (`ConsumptionNorm`, components with quantity per unit of work in the material's own stock unit and a wastage %). A starter library in the app (nominal mixes, masonry, plaster, reinforcement) creates ordinary norms that the organization then edits.
+- A BOQ item points to at most one norm (`ContractItem.normId`), and only to a norm measured in the item's unit.
+- The statement is worked out on request from current data, as at a chosen date: theoretical = certified quantity (RA bills certified for periods ending by that date) × norm; allowed = theoretical × (1 + wastage).
+- Actual = store issues less returns. On a client contract that is every issue to the project, because the contractor is answerable to the client for all of it. On a subcontract only issues tagged to that subcontract count.
+- Client-supplied material is listed on the client contract with an issue rate and a penal rate. Receipts (CMR) and returns (CRN) move stock through the normal stock ledger: receipts are valued at the issue rate and do not count against PO incoming quantities; returns are a new `RETURN_TO_SUPPLIER` stock movement. Penal recovery = consumption above the allowance × penal rate.
+
+---
+
+## Alternatives
+
+- Store a reconciliation per RA bill: rejected for now. The statement changes as bills are certified and issues are corrected, and clients ask for it at arbitrary dates, so a fixed snapshot would mostly be out of date.
+- Norms per contract only: rejected, because the same mix norms are reused across contracts; a contract-specific norm is simply another library entry.
+
+---
+
+## Consequences
+
+- Penal recovery is shown on the statement but not posted to RA bills as a deduction automatically; the billing engineer adds it as a bill adjustment when the client applies it.
+- Material issued for work not yet certified shows as excess until that work is billed; the statement says so.
+- Norms are in stock units, so changing a material's unit after norms exist needs the norms reviewed.
 
 ---
 

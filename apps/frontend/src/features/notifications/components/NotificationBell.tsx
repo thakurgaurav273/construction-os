@@ -67,7 +67,7 @@ export function NotificationBell(): React.ReactElement {
               {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-14 w-full" />)}
             </div>
           ) : notifications.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
+            <div className="p-5 sm:p-8 text-center text-muted-foreground">
               <Bell className="mx-auto mb-3 h-8 w-8 opacity-20" />
               <p className="text-sm font-medium">You&apos;re all caught up</p>
               <p className="text-xs">Approvals waiting for you and updates on your requests will appear here.</p>

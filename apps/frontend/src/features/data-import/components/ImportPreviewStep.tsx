@@ -42,7 +42,7 @@ export function ImportPreviewStep({
         </div>
         <Button type="button" variant="outline" size="sm" onClick={onEditMapping}>Edit column matches</Button>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4 sm:space-y-6">
         <ImportSummary summary={preview.summary} />
 
         {definition.canUpdateExisting && (

@@ -107,7 +107,7 @@ function WarehouseDrawerBody({ warehouse, onClose }: { warehouse: WarehouseDetai
 
       {/* Body */}
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-5 space-y-5">
+        <div className="p-4 sm:p-5 space-y-5">
           <div className="grid grid-cols-2 gap-3">
             <Stat label="Items" value={formatNumber(kpis.itemCount)} />
             <Stat label="Total Qty" value={formatNumber(kpis.totalQuantity)} />
@@ -176,12 +176,12 @@ export function WarehouseDrawer({ warehouseId, open, onClose }: WarehouseDrawerP
         </button>
 
         {isError ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-5 sm:p-8 text-center">
             <AlertTriangle className="h-8 w-8 text-red-500" />
             <p className="text-sm text-muted-foreground">Unable to load this warehouse. Please try again.</p>
           </div>
         ) : isLoading || !warehouse ? (
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <Skeleton className="h-16 w-full rounded-xl" />
             <div className="grid grid-cols-2 gap-3">
               {Array.from({ length: 6 }).map((_, i) => (

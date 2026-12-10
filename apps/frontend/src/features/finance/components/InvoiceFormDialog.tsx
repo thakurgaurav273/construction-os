@@ -146,7 +146,7 @@ export function InvoiceFormDialog({ open, onOpenChange, invoice, defaults, onSav
             </FormField>
             {hasPurchaseOrder ? (
               <FormField label="Project">
-                <Input value={approvedOrders.find((order) => order.id === purchaseOrderId)?.project?.name ?? '—'} readOnly aria-label="Project" />
+                <Input value={approvedOrders.find((order) => order.id === purchaseOrderId)?.project?.name ?? '-'} readOnly aria-label="Project" />
               </FormField>
             ) : (
               <FormField label="Project" error={errors.projectId?.message}>

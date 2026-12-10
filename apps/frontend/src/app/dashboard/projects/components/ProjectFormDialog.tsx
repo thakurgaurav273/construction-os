@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { toastApiError } from '@/lib/api/toast-api-error';
 import {
   Button, Input, Label, Textarea,
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
@@ -123,8 +124,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
       }
       onOpenChange(false);
     } catch (error) {
-      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      toast.error(message || `Unable to ${isEdit ? 'update' : 'create'} the project. Please try again.`);
+      toastApiError(error, `Unable to ${isEdit ? 'update' : 'create'} the project. Please try again.`);
     }
   }
 

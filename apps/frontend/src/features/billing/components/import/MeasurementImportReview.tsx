@@ -20,7 +20,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: str
   return (
     <div className="rounded-lg border p-4">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={`text-2xl font-semibold tabular-nums ${tone ?? ''}`}>{value}</dd>
+      <dd className={`text-xl sm:text-2xl font-semibold tabular-nums ${tone ?? ''}`}>{value}</dd>
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function MeasurementImportReview({ billId, ready }: MeasurementImportRevi
   const { summary } = result;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-1.5">Review the measurement book <GuideLink guideId="billing.import-measurements" /></CardTitle>

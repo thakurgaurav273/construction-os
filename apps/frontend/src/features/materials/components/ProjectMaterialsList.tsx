@@ -46,7 +46,7 @@ export function ProjectMaterialsList({ lines, onPlan }: ProjectMaterialsListProp
               </div>
               <p className="text-sm md:text-right">
                 <span className="md:hidden text-xs text-muted-foreground">Planned </span>
-                {line.planned > 0 ? `${formatNumber(line.planned)} ${line.unit}` : '—'}
+                {line.planned > 0 ? `${formatNumber(line.planned)} ${line.unit}` : '-'}
               </p>
               <p className="text-sm font-semibold md:text-right">
                 <span className="md:hidden text-xs font-normal text-muted-foreground">Issued </span>

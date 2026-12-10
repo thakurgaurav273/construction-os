@@ -11,7 +11,7 @@ import {
 import { FormField } from '@/components/shared/FormField';
 import { useSaveWarehouse, type WarehouseDetail } from '@/hooks/api/use-inventory';
 import { useProjects } from '@/hooks/api/use-projects';
-import { getApiErrorMessage } from '@/lib/api/errors';
+import { toastApiError } from '@/lib/api/toast-api-error';
 import {
   WAREHOUSE_TYPES, toWarehouseFormValues, toWarehouseInput, warehouseSchema, type WarehouseFormValues,
 } from '../validation/warehouse.schema';
@@ -49,7 +49,7 @@ export function WarehouseFormDialog({ open, onOpenChange, warehouse, onSaved }: 
       onOpenChange(false);
       onSaved?.(saved.id);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Couldn't save the store. Try again."));
+      toastApiError(error, "Couldn't save the store. Try again.");
     }
   }
 

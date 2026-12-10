@@ -86,7 +86,7 @@ export function InventoryTab({ onSelect }: InventoryTabProps): React.ReactElemen
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {Array.from({ length: 2 }).map((_, i) => (
           <div key={i} className="space-y-3">
             <Skeleton className="h-8 w-56 rounded-md" />
@@ -112,7 +112,7 @@ export function InventoryTab({ onSelect }: InventoryTabProps): React.ReactElemen
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">

@@ -27,7 +27,7 @@ export default function EditDailyReportPage({ params }: { params: { id: string; 
 
   if (isLoading || (report && isLocked === null)) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-40 w-full rounded-xl" />
         <Skeleton className="h-64 w-full rounded-xl" />
@@ -63,7 +63,7 @@ export default function EditDailyReportPage({ params }: { params: { id: string; 
     <motion.div
       initial={false}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-4xl mx-auto space-y-8 pb-20"
+      className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-20"
     >
       <div className="space-y-1">
         <Link
@@ -72,10 +72,10 @@ export default function EditDailyReportPage({ params }: { params: { id: string; 
         >
           <ArrowLeft className="mr-1 h-4 w-4" /> Back to Report
         </Link>
-        <h2 className="text-3xl font-bold tracking-tight">
-          Edit Report — {format(new Date(report.date), 'MMM dd, yyyy')}
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          Edit Report - {format(new Date(report.date), 'MMM dd, yyyy')}
         </h2>
-        <p className="text-muted-foreground">Changes are saved as a draft until you submit for review.</p>
+        <p className="text-sm sm:text-base text-muted-foreground">Changes are saved as a draft until you submit for review.</p>
       </div>
 
       <ReportReviewBanner report={report} />

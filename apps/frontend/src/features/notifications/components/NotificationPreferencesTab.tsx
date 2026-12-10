@@ -42,7 +42,7 @@ export function NotificationPreferencesTab(): React.ReactElement {
   }
 
   if (isLoading) {
-    return <Card><CardContent className="space-y-3 p-6">{Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-12 w-full" />)}</CardContent></Card>;
+    return <Card><CardContent className="space-y-3 p-4 sm:p-6">{Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-12 w-full" />)}</CardContent></Card>;
   }
 
   if (isError || !preferences) {

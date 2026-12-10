@@ -16,7 +16,7 @@ interface SheetUploadStepProps {
 
 export function SheetUploadStep({ entities, entity, onEntityChange, onUpload, reading }: SheetUploadStepProps): React.ReactElement {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>What does the sheet contain?</CardTitle>

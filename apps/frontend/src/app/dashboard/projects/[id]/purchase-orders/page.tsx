@@ -54,11 +54,11 @@ export default function ProjectPurchaseOrdersPage({ params }: { params: { id: st
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Purchase Orders</h2>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             {orders.length
               ? `${formatCompactINR(committed)} committed · ${pending} awaiting approval`
               : 'Materials, equipment and services ordered for this project.'}

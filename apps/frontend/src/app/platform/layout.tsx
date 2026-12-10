@@ -21,7 +21,7 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
       <main className="mx-auto max-w-6xl px-4 py-8">
         {isLoading ? (
           // Same frame as the console (title, tabs, panel) so the page drops in without shifting.
-          <div className="space-y-6" aria-busy="true" aria-label="Loading platform console">
+          <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Loading platform console">
             <div className="space-y-2">
               <Skeleton className="h-9 w-64 rounded-md" />
               <Skeleton className="h-4 w-96 max-w-full rounded-md" />

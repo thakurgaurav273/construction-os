@@ -18,13 +18,13 @@ export default function ImportMeasurementsPage(): React.ReactElement {
   const editable = bill && (bill.status === 'DRAFT' || bill.status === 'CHANGES_REQUESTED');
 
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="mx-auto w-full max-w-5xl flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <div className="space-y-2">
         <Link href={`/dashboard/billing/ra-bills/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> {bill ? `${bill.code} · ${bill.contract.title}` : 'RA bill'}
         </Link>
         <h2 className="text-2xl font-bold tracking-tight">Import measurement book</h2>
-        <p className="text-muted-foreground">Upload the MB the site keeps in Excel. Each item’s rows are matched to the BOQ and checked against the sheet’s own totals.</p>
+        <p className="text-sm sm:text-base text-muted-foreground">Upload the MB the site keeps in Excel. Each item’s rows are matched to the BOQ and checked against the sheet’s own totals.</p>
       </div>
       {isLoading ? (
         <Skeleton className="h-64 w-full rounded-xl" />

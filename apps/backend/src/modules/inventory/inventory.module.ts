@@ -1,3 +1,4 @@
+import { PlansModule } from '../plans/plans.module';
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
 import { AuthModule } from '../auth/auth.module';
@@ -14,7 +15,7 @@ import { InventoryTransferWorkflowService } from './inventory-transfer-workflow.
 import { WarehouseSetupService } from './warehouse-setup.service';
 
 @Module({
-  imports: [DatabaseModule, AuthModule],
+  imports: [DatabaseModule, AuthModule, PlansModule],
   controllers: [InventoryController],
   providers: [
     InventoryItemsService,

@@ -72,7 +72,7 @@ export function ComplianceTab({ workers }: ComplianceTabProps): React.ReactEleme
   const fullyCompliant = workers.filter((w) => w.ppeCompliant && w.certifications.every((c) => c.status === 'valid')).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
@@ -81,7 +81,7 @@ export function ComplianceTab({ workers }: ComplianceTabProps): React.ReactEleme
               <span className="text-sm text-muted-foreground">Overall Compliance</span>
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
             </div>
-            <p className="text-2xl font-bold text-emerald-600">{compliantPct}%</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600">{compliantPct}%</p>
             <Progress value={compliantPct} className="h-1.5 mt-2" />
           </CardContent>
         </Card>
@@ -92,7 +92,7 @@ export function ComplianceTab({ workers }: ComplianceTabProps): React.ReactEleme
               <span className="text-sm text-muted-foreground">Expired Certs</span>
               <XCircle className="h-4 w-4 text-red-500" />
             </div>
-            <p className="text-2xl font-bold text-red-600">{expiredCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-red-600">{expiredCount}</p>
             <p className="text-xs text-muted-foreground mt-1">Require immediate renewal</p>
           </CardContent>
         </Card>
@@ -103,7 +103,7 @@ export function ComplianceTab({ workers }: ComplianceTabProps): React.ReactEleme
               <span className="text-sm text-muted-foreground">Expiring Soon</span>
               <AlertCircle className="h-4 w-4 text-amber-500" />
             </div>
-            <p className="text-2xl font-bold text-amber-600">{expiringCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-amber-600">{expiringCount}</p>
             <p className="text-xs text-muted-foreground mt-1">Within 30 days</p>
           </CardContent>
         </Card>
@@ -114,7 +114,7 @@ export function ComplianceTab({ workers }: ComplianceTabProps): React.ReactEleme
               <span className="text-sm text-muted-foreground">PPE Non-Compliant</span>
               <ShieldAlert className="h-4 w-4 text-red-500" />
             </div>
-            <p className="text-2xl font-bold text-red-600">{nonPpeWorkers.length}</p>
+            <p className="text-xl sm:text-2xl font-bold text-red-600">{nonPpeWorkers.length}</p>
             <p className="text-xs text-muted-foreground mt-1">Workers flagged</p>
           </CardContent>
         </Card>

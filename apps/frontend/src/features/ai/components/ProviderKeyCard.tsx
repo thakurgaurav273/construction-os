@@ -63,7 +63,7 @@ export function ProviderKeyCard({ provider, selectedLabel, selectLabel, disabled
 
   return (
     <Card className={provider.selected ? 'border-primary/50 ring-1 ring-primary/20' : undefined}>
-      <CardContent className="space-y-4 p-5">
+      <CardContent className="space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-1">
             <p className="flex items-center gap-2 font-semibold">

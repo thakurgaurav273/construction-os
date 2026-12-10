@@ -38,10 +38,10 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}><CardContent className="p-6 space-y-3">
+            <Card key={i}><CardContent className="p-4 sm:p-6 space-y-3">
               <Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-16" />
             </CardContent></Card>
           ))}
@@ -81,11 +81,11 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
   const safety         = stats?.safetyCompliance ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Workforce</h2>
-          <p className="text-muted-foreground">Personnel assigned to this project and today&apos;s attendance.</p>
+          <p className="text-sm sm:text-base text-muted-foreground">Personnel assigned to this project and today&apos;s attendance.</p>
         </div>
         {isOpen && (
           <Can permission="attendance.mark">
@@ -105,7 +105,7 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{total}</div>
+            <div className="text-xl sm:text-2xl font-bold">{total}</div>
             <p className="text-xs text-muted-foreground mt-1">{subcontractors} subcontractors</p>
           </CardContent>
         </Card>
@@ -115,7 +115,7 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl sm:text-2xl font-bold">
               {presentToday}<span className="text-sm font-normal text-muted-foreground"> / {total}</span>
             </div>
             <Progress value={attendance} className="h-1.5 mt-2" indicatorColor="bg-emerald-500" />
@@ -128,7 +128,7 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
             <AlertCircle className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{absentToday}</div>
+            <div className="text-xl sm:text-2xl font-bold">{absentToday}</div>
             <p className="text-xs text-muted-foreground mt-1">worker{absentToday === 1 ? '' : 's'} marked absent today</p>
           </CardContent>
         </Card>
@@ -138,13 +138,13 @@ export default function WorkforcePage({ params }: { params: { id: string } }) {
             <ShieldCheck className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{safety}%</div>
+            <div className="text-xl sm:text-2xl font-bold">{safety}%</div>
             <Progress value={safety} className="h-1.5 mt-2" indicatorColor="bg-blue-500" />
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
         {/* Trade breakdown */}
         <Card className="md:col-span-1">
           <CardHeader>

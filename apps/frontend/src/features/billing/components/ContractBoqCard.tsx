@@ -72,12 +72,16 @@ export function ContractBoqCard({ contract, canEdit }: ContractBoqCardProps): Re
                     <p className="line-clamp-2 text-sm">{item.description}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {item.isExtra && <Badge variant="outline">Extra item</Badge>}
+                      {item.variationCodes.map((code) => <Badge key={code} variant="info">Variation {code}</Badge>)}
                       {contract.direction === 'SUBCONTRACT' && (item.clientItemId ? <Badge variant="info">Linked to client BOQ</Badge> : <Badge variant="secondary">Not linked</Badge>)}
                     </div>
                   </div>
                   <div className="text-sm md:text-right">
                     <p>{formatQuantity(item.quantity)} {item.unit} × {formatAmount(item.rate)}</p>
                     <p className="text-xs text-muted-foreground">{formatAmount(item.amount)}</p>
+                    {item.originalQuantity !== null && item.originalQuantity > 0 && (
+                      <p className="text-xs text-muted-foreground">At award: {formatQuantity(item.originalQuantity)} {item.unit}</p>
+                    )}
                   </div>
                   <div className="space-y-1">
                     <Progress value={progress} aria-label={`Item ${item.itemNo} certified`} className="h-1.5" />

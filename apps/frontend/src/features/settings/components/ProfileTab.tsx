@@ -44,17 +44,17 @@ export function ProfileTab(): React.ReactElement {
   }
 
   if (!hydrated || !user) {
-    return <Card><CardContent className="space-y-4 p-6"><Skeleton className="h-16 w-16 rounded-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></CardContent></Card>;
+    return <Card><CardContent className="space-y-4 p-4 sm:p-6"><Skeleton className="h-16 w-16 rounded-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></CardContent></Card>;
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6" noValidate>
       <Card>
         <CardHeader>
           <CardTitle>Profile</CardTitle>
           <CardDescription>Your name and photo appear on daily reports, approvals, teams and the audit log.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 sm:space-y-6">
           <ProfilePhoto user={user} />
           <div className="min-w-0">
             <p className="truncate font-medium">{user.name}</p>

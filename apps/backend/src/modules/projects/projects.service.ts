@@ -1,3 +1,4 @@
+import { LIVE_PROJECT_STATUSES, PlansService } from '../plans/plans.service';
 import {
   BadRequestException,
   ConflictException,
@@ -47,7 +48,10 @@ function toActivityView(activity: Prisma.ActivityGetPayload<{ include: typeof AC
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly plans: PlansService,
+  ) {}
 
   async findAll(organizationId: string, query: ProjectQueryDto): Promise<Paginated<ProjectSummary>> {
     const where: Prisma.ProjectWhereInput = {
@@ -155,6 +159,7 @@ export class ProjectsService {
 
   async create(organizationId: string, userId: string, dto: CreateProjectDto) {
     if (dto.status === ProjectStatus.ARCHIVED) throw new BadRequestException("A new project can't start archived.");
+    if (LIVE_PROJECT_STATUSES.includes(dto.status ?? ProjectStatus.PLANNING)) await this.plans.assertCanAdd(organizationId, 'projects');
     try {
       const project = await this.prisma.project.create({
         data: {
@@ -201,6 +206,10 @@ export class ProjectsService {
     }
     if (dto.status === ProjectStatus.ARCHIVED) {
       throw new BadRequestException('Use Archive project to archive it, so it can be restored later.');
+    }
+    // Reopening a completed or cancelled project makes it count against the plan again.
+    if (dto.status && LIVE_PROJECT_STATUSES.includes(dto.status) && !LIVE_PROJECT_STATUSES.includes(existing.status)) {
+      await this.plans.assertCanAdd(organizationId, 'projects');
     }
 
     try {

@@ -77,7 +77,7 @@ export function MeasurementSheet({ billId, line, readOnly, onClose }: Measuremen
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
         {shownLine && (
           <form onSubmit={handleSubmit(onSubmit)} className="flex h-full flex-col" noValidate>
-            <div className="space-y-1 border-b p-6 pr-12">
+            <div className="space-y-1 border-b p-4 sm:p-6 pr-12">
               <SheetTitle>Item {shownLine.itemNo} · Measurements</SheetTitle>
               <p className="line-clamp-2 text-sm text-muted-foreground">{shownLine.description}</p>
               <p className="text-xs text-muted-foreground">
@@ -85,7 +85,7 @@ export function MeasurementSheet({ billId, line, readOnly, onClose }: Measuremen
               </p>
             </div>
             <ScrollArea className="flex-1">
-              <div className="space-y-3 p-6">
+              <div className="space-y-3 p-4 sm:p-6">
                 {fields.length === 0 && (
                   <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
                     No measurements on this bill for this item.{readOnly ? '' : ' Add a row for each part measured on site.'}
@@ -115,7 +115,7 @@ export function MeasurementSheet({ billId, line, readOnly, onClose }: Measuremen
             </ScrollArea>
             <div className="flex items-center justify-between gap-3 border-t p-4">
               <div className="text-sm">
-                <p className="text-muted-foreground">Claimed this bill</p>
+                <p className="text-sm sm:text-base text-muted-foreground">Claimed this bill</p>
                 <p className="font-semibold">{formatQuantity(Math.round(total * 1000) / 1000)} {shownLine.unit}</p>
               </div>
               <div className="flex gap-2">

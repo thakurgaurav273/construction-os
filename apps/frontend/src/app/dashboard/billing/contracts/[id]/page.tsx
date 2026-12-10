@@ -17,6 +17,9 @@ import { ContractFormDialog } from '@/features/billing/components/ContractFormDi
 import { ContractOverview } from '@/features/billing/components/ContractOverview';
 import { NewRaBillDialog } from '@/features/billing/components/NewRaBillDialog';
 import { RetentionCard } from '@/features/billing/components/RetentionCard';
+import { ContractVariationsCard } from '@/features/billing/components/variations/ContractVariationsCard';
+import { ContractEscalationCard } from '@/features/billing/components/escalation/ContractEscalationCard';
+import { ContractReconciliationCard } from '@/features/billing/components/reconciliation/ContractReconciliationCard';
 import type { ContractDetail } from '@/features/billing/types';
 import { RecordHistory } from '@/features/audit/components/RecordHistory';
 
@@ -49,7 +52,7 @@ export default function ContractPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+      <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
         <Skeleton className="h-8 w-80" />
         <Skeleton className="h-40 w-full rounded-xl" />
         <Skeleton className="h-72 w-full rounded-xl" />
@@ -73,7 +76,7 @@ export default function ContractPage(): React.ReactElement {
   const editable = canManage && contract.status === 'ACTIVE';
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <div className="space-y-3">
         <Link href="/dashboard/billing?tab=contracts" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Contracts
@@ -109,6 +112,9 @@ export default function ContractPage(): React.ReactElement {
       />
       <RetentionCard contract={contract} />
       <ContractBoqCard contract={contract} canEdit={editable} />
+      <ContractVariationsCard contract={contract} canManage={canManage} />
+      <ContractEscalationCard contract={contract} canManage={canManage} canPrepare={can('billing.prepare')} />
+      <ContractReconciliationCard contract={contract} />
       <RecordHistory entityType="contract" entityId={contract.id} />
 
       <ContractFormDialog open={editOpen} onOpenChange={setEditOpen} contract={contract} />

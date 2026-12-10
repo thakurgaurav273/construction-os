@@ -18,6 +18,8 @@ export interface StockReceipt {
   note: string;
   occurredAt: Date;
   lines: ReceiptLine[];
+  /** False for stock nobody ordered, e.g. material the client supplies, so it doesn't count against open POs. */
+  fromPurchase?: boolean;
 }
 
 export interface MaterialTotalChange {
@@ -55,6 +57,17 @@ export interface StoreTransfer {
   transferId: string;
 }
 
+export interface StoreDispatch {
+  organizationId: string;
+  warehouseId: string;
+  materialId: string;
+  projectId: string | null;
+  quantity: number;
+  reference: string;
+  note: string;
+  occurredAt: Date;
+}
+
 const roundQuantity = (value: number): number => Math.round(value * 1000) / 1000;
 const roundMoney = (value: number): number => Math.round(value * 100) / 100;
 
@@ -81,6 +94,7 @@ export class StockLedgerService {
         select: { id: true, quantity: true, unitCost: true, incoming: true },
       });
       if (!material) throw new BadRequestException('A received line is linked to a material that no longer exists.');
+      const consumesIncoming = receipt.fromPurchase !== false;
 
       const item = await tx.inventoryItem.upsert({
         where: { materialId_warehouseId: { materialId: material.id, warehouseId: warehouse.id } },
@@ -91,7 +105,7 @@ export class StockLedgerService {
         where: { id: item.id },
         data: {
           quantity: { increment: line.quantity },
-          incoming: roundQuantity(Math.max(0, num(item.incoming) - line.quantity)),
+          incoming: consumesIncoming ? roundQuantity(Math.max(0, num(item.incoming) - line.quantity)) : item.incoming,
         },
       });
       await tx.inventoryTransaction.create({
@@ -119,7 +133,7 @@ export class StockLedgerService {
         where: { id: material.id },
         data: {
           unitCost: roundMoney(averageCost),
-          incoming: roundQuantity(Math.max(0, num(material.incoming) - line.quantity)),
+          incoming: consumesIncoming ? roundQuantity(Math.max(0, num(material.incoming) - line.quantity)) : material.incoming,
         },
       });
       await this.changeMaterialTotal(tx, {
@@ -161,6 +175,40 @@ export class StockLedgerService {
       note: movement.note,
       projectId: movement.projectId,
       occurredAt: movement.occurredAt,
+    });
+  }
+
+  /**
+   * Stock leaving the organization from a store, e.g. unused client-supplied material handed back. Fails without
+   * changing anything if the store doesn't have enough unreserved stock.
+   */
+  async dispatchFromStore(tx: Prisma.TransactionClient, dispatch: StoreDispatch): Promise<void> {
+    const itemId = await this.takeFromStore(tx, dispatch.organizationId, dispatch.warehouseId, dispatch.materialId, dispatch.quantity);
+    const material = await tx.material.findUniqueOrThrow({ where: { id: dispatch.materialId }, select: { unitCost: true } });
+    await tx.inventoryTransaction.create({
+      data: {
+        type: InventoryTransactionType.RETURN_TO_SUPPLIER,
+        quantity: dispatch.quantity,
+        unitCost: material.unitCost,
+        reference: dispatch.reference,
+        note: dispatch.note,
+        inventoryItemId: itemId,
+        materialId: dispatch.materialId,
+        warehouseId: dispatch.warehouseId,
+        projectId: dispatch.projectId,
+        organizationId: dispatch.organizationId,
+        occurredAt: dispatch.occurredAt,
+      },
+    });
+    await this.changeMaterialTotal(tx, {
+      organizationId: dispatch.organizationId,
+      materialId: dispatch.materialId,
+      delta: -dispatch.quantity,
+      type: MaterialMovementType.OUTBOUND,
+      reference: dispatch.reference,
+      note: dispatch.note,
+      projectId: dispatch.projectId,
+      occurredAt: dispatch.occurredAt,
     });
   }
 

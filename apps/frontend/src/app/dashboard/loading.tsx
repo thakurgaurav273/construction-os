@@ -8,7 +8,7 @@ import { Skeleton } from '@sitepilot/ui';
  */
 export default function DashboardLoading(): React.ReactElement {
   return (
-    <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8" aria-busy="true" aria-label="Loading page">
+    <div className="mx-auto w-full max-w-7xl flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8" aria-busy="true" aria-label="Loading page">
       <div className="space-y-2">
         <Skeleton className="h-8 w-56 rounded-md" />
         <Skeleton className="h-4 w-80 max-w-full rounded-md" />

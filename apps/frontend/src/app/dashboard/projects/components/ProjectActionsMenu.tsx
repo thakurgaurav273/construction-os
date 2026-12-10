@@ -11,6 +11,7 @@ import { Archive, ArchiveRestore, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useArchiveProject, useDeleteProject, useRestoreProject, type ProjectDetail } from '@/hooks/api/use-projects';
 import { useCan } from '@/hooks/api/use-access';
 import { getApiErrorMessage } from '@/lib/api/errors';
+import { toastApiError } from '@/lib/api/toast-api-error';
 
 type PendingAction = 'archive' | 'delete' | null;
 
@@ -45,7 +46,7 @@ export function ProjectActionsMenu({ project }: { project: ProjectDetail }): Rea
       await restoreProject.mutateAsync({ id: project.id });
       toast.success(`${project.name} restored`);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Couldn't restore the project. Try again."));
+      toastApiError(error, "Couldn't restore the project. Try again.");
     }
   }
 
@@ -72,7 +73,7 @@ export function ProjectActionsMenu({ project }: { project: ProjectDetail }): Rea
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" aria-label="More project actions">
+          <Button variant="outline" size="icon" className="h-8 w-8 md:h-9 md:w-9" aria-label="More project actions">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>

@@ -3,7 +3,7 @@ import { Skeleton } from '@sitepilot/ui';
 
 export default function ProcurementLoading(): React.ReactElement {
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
         <div className="space-y-2">
@@ -26,9 +26,9 @@ export default function ProcurementLoading(): React.ReactElement {
       </div>
 
       {/* KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-border/60 bg-card p-6 shadow-sm space-y-3">
+          <div key={index} className="rounded-xl border border-border/60 bg-card p-4 sm:p-6 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <Skeleton className="h-4 w-24 rounded-md" />
               <Skeleton className="h-4 w-4 rounded-md" />
@@ -40,7 +40,7 @@ export default function ProcurementLoading(): React.ReactElement {
       </div>
 
       {/* Content + AI rail */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-4">
         <div className="xl:col-span-3 space-y-4">
           <Skeleton className="h-10 w-96 rounded-md" />
           <div className="rounded-xl border border-border/60 bg-card p-4 space-y-3">

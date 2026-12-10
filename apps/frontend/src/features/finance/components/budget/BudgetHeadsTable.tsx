@@ -17,7 +17,7 @@ function usageColor(percent: number): string {
   return 'bg-primary';
 }
 
-const money = (amount: number): string => (amount === 0 ? '—' : formatCompactINR(amount));
+const money = (amount: number): string => (amount === 0 ? '-' : formatCompactINR(amount));
 
 /** One row per head; a card per head on phones. */
 export function BudgetHeadsTable({ budget, canManage, onEdit, onDelete }: BudgetHeadsTableProps): React.ReactElement {
@@ -67,7 +67,7 @@ export function BudgetHeadsTable({ budget, canManage, onEdit, onDelete }: Budget
               <span className="font-medium">Unbudgeted</span>
               <span className="block text-xs text-muted-foreground">Orders and bills in categories without a head</span>
             </span>
-            <span className="text-muted-foreground md:hidden">Allocated</span><span className="text-right">—</span>
+            <span className="text-muted-foreground md:hidden">Allocated</span><span className="text-right">-</span>
             <span className="text-muted-foreground md:hidden">Committed</span><span className="text-right tabular-nums">{money(unbudgeted.committed)}</span>
             <span className="text-muted-foreground md:hidden">Spent</span><span className="text-right tabular-nums">{money(unbudgeted.spent)}</span>
             <span className="hidden md:block" /><span className="hidden md:block" /><span className="hidden md:block" />

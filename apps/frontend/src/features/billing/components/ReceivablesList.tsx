@@ -44,14 +44,14 @@ export function ReceivablesList(): React.ReactElement {
       ) : (
         <>
           <Card>
-            <CardContent className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-3 lg:grid-cols-7">
+            <CardContent className="grid grid-cols-2 gap-4 p-4 sm:p-5 sm:grid-cols-3 lg:grid-cols-7">
               <div className="col-span-2 sm:col-span-1 lg:col-span-1">
                 <p className="text-xs text-muted-foreground">Outstanding</p>
-                <p className="text-lg font-semibold tabular-nums">{formatAmount(data.totals.outstanding)}</p>
+                <p className="text-base font-semibold tabular-nums sm:text-lg">{formatAmount(data.totals.outstanding)}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Overdue</p>
-                <p className={`text-lg font-semibold tabular-nums ${data.totals.overdue > 0 ? 'text-destructive' : ''}`}>{formatAmount(data.totals.overdue)}</p>
+                <p className={`text-base font-semibold tabular-nums sm:text-lg ${data.totals.overdue > 0 ? 'text-destructive' : ''}`}>{formatAmount(data.totals.overdue)}</p>
               </div>
               {BUCKETS.map((bucket) => (
                 <div key={bucket.key}>
@@ -75,7 +75,7 @@ export function ReceivablesList(): React.ReactElement {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{item.code} · {item.contract.title}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {item.partyName ?? '—'} · {item.contract.code}{item.invoiceNumber && ` · Invoice ${item.invoiceNumber}`}
+                        {item.partyName ?? '-'} · {item.contract.code}{item.invoiceNumber && ` · Invoice ${item.invoiceNumber}`}
                         {item.dueDate && ` · due ${day(item.dueDate)}`}
                       </p>
                     </div>

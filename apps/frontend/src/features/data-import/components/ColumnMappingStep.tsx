@@ -90,7 +90,7 @@ export function ColumnMappingStep({
 
   const suggestion = analysis.suggestion;
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-1.5">Match your columns {guideId && <GuideLink guideId={guideId} />}</CardTitle>
@@ -164,7 +164,7 @@ export function ColumnMappingStep({
       </Card>
 
       {/* Hidden when the sheet needs neither extra columns nor translations. */}
-      <Card className="space-y-6 p-6 empty:hidden">
+      <Card className="space-y-4 sm:space-y-6 p-4 sm:p-6 empty:hidden">
         {definition.keepsExtraColumns && (
           <ExtraColumnsPicker
             available={analysis.headers.filter((heading) => !mappedHeadings.has(heading))}

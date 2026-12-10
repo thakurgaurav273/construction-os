@@ -1,54 +1,56 @@
 'use client';
 
-import { useState } from 'react';
+import { forwardRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { getApiErrorMessage } from '@/lib/api/errors';
 import { SITE } from '../site';
+import { useCreateDemoRequest } from '../hooks/use-create-demo-request';
+import { PROJECT_COUNT_OPTIONS, demoRequestSchema, type DemoRequestValues } from '../validation/demo-request.schema';
 
-const SIZES = ['1 project', '2 to 5 projects', '6 to 20 projects', 'More than 20 projects'];
+const DEFAULT_VALUES: DemoRequestValues = {
+  name: '', company: '', email: '', phone: '', role: '', projectCount: PROJECT_COUNT_OPTIONS[1], message: '', website: '',
+};
 
-/**
- * Collects the demo request and hands it to the visitor's email app, addressed to the sales inbox.
- * No backend is involved, so nothing is stored until the visitor sends the email.
- */
+/** Sends the demo request to the API, which saves it and emails the sales inbox. Email stays as a fallback. */
 export function DemoForm() {
-  const [sent, setSent] = useState(false);
+  const createDemoRequest = useCreateDemoRequest();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<DemoRequestValues>({ resolver: zodResolver(demoRequestSchema), defaultValues: DEFAULT_VALUES });
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const get = (k: string) => String(data.get(k) ?? '').trim();
+  if (createDemoRequest.isSuccess) {
+    return (
+      <div role="status" className="space-y-3">
+        <h2 className="text-xl font-medium">Thanks, we have your request.</h2>
+        <p className="text-[0.9375rem] text-[var(--mk-ink-soft)]">
+          We reply within one working day to fix a time. If it is urgent, write to{' '}
+          <a className="mk-link" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+        </p>
+      </div>
+    );
+  }
 
-    const body = [
-      `Name: ${get('name')}`,
-      `Company: ${get('company')}`,
-      `Role: ${get('role')}`,
-      `Phone: ${get('phone')}`,
-      `Email: ${get('email')}`,
-      `Projects running: ${get('size')}`,
-      '',
-      get('message'),
-    ].join('\n');
-
-    const subject = `Demo request: ${get('company') || get('name')}`;
-    window.location.href = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  };
+  const submitError = createDemoRequest.isError
+    ? getApiErrorMessage(createDemoRequest.error, 'Your request could not be sent.')
+    : null;
 
   return (
-    <form onSubmit={onSubmit} noValidate={false} className="grid gap-5 sm:grid-cols-2">
-      <Field label="Your name" name="name" autoComplete="name" required />
-      <Field label="Company" name="company" autoComplete="organization" required />
-      <Field label="Work email" name="email" type="email" autoComplete="email" required />
-      <Field label="Phone" name="phone" type="tel" autoComplete="tel" hint="Optional" />
-      <Field label="Your role" name="role" autoComplete="organization-title" hint="Optional" />
+    <form onSubmit={handleSubmit((values) => createDemoRequest.mutate(values))} noValidate className="grid gap-5 sm:grid-cols-2">
+      <Field label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+      <Field label="Company" autoComplete="organization" error={errors.company?.message} {...register('company')} />
+      <Field label="Work email" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
+      <Field label="Phone" type="tel" autoComplete="tel" hint="Optional" error={errors.phone?.message} {...register('phone')} />
+      <Field label="Your role" autoComplete="organization-title" hint="Optional" error={errors.role?.message} {...register('role')} />
       <div>
-        <label htmlFor="size" className="block text-[0.9375rem] font-medium">
+        <label htmlFor="projectCount" className="block text-[0.9375rem] font-medium">
           Projects running now
         </label>
-        <select id="size" name="size" className="mk-field mt-2" defaultValue={SIZES[1]}>
-          {SIZES.map((s) => (
-            <option key={s}>{s}</option>
+        <select id="projectCount" className="mk-field mt-2" {...register('projectCount')}>
+          {PROJECT_COUNT_OPTIONS.map((option) => (
+            <option key={option}>{option}</option>
           ))}
         </select>
       </div>
@@ -58,48 +60,64 @@ export function DemoForm() {
         </label>
         <textarea
           id="message"
-          name="message"
           rows={4}
           className="mk-field mt-2"
           placeholder="For example: RA billing for a road project, or tracking steel across three sites"
+          {...register('message')}
         />
       </div>
+
+      {/* Honeypot: off-screen and skipped by keyboard and screen readers, so only bots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Website</label>
+        <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
+      </div>
+
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
-        <button type="submit" className="mk-btn mk-btn-primary">
-          Request a demo
+        <button type="submit" className="mk-btn mk-btn-primary" disabled={createDemoRequest.isPending}>
+          {createDemoRequest.isPending ? 'Sending…' : 'Request a demo'}
         </button>
-        <p className="mk-small" role="status">
-          {sent
-            ? `Your email app should now be open with the request filled in. If it did not open, write to ${SITE.contactEmail}.`
-            : 'This opens your email app with your details filled in.'}
+        <p className="mk-small" role={submitError ? 'alert' : 'status'}>
+          {submitError ? (
+            <>
+              {submitError} Please try again, or write to{' '}
+              <a className="mk-link" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+            </>
+          ) : (
+            'We reply within one working day.'
+          )}
         </p>
       </div>
     </form>
   );
 }
 
-function Field({
-  label,
-  name,
-  type = 'text',
-  required,
-  autoComplete,
-  hint,
-}: {
+interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   name: string;
-  type?: string;
-  required?: boolean;
-  autoComplete?: string;
   hint?: string;
-}) {
+  error?: string;
+}
+
+const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, name, hint, error, type = 'text', ...inputProps }, ref) {
+  const errorId = `${name}-error`;
   return (
     <div>
       <label htmlFor={name} className="flex justify-between text-[0.9375rem] font-medium">
         {label}
         {hint && <span className="font-normal text-[var(--mk-muted)]">{hint}</span>}
       </label>
-      <input id={name} name={name} type={type} required={required} autoComplete={autoComplete} className="mk-field mt-2" />
+      <input
+        ref={ref}
+        id={name}
+        name={name}
+        type={type}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        className="mk-field mt-2"
+        {...inputProps}
+      />
+      {error && <p id={errorId} className="mk-small mt-1.5 text-red-700">{error}</p>}
     </div>
   );
-}
+});

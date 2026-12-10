@@ -47,7 +47,7 @@ export function ResetPasswordForm(): React.ReactElement {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6" noValidate>
       <FormField label="New password" htmlFor="password" hint={`At least ${MIN_PASSWORD_LENGTH} characters.`} error={errors.password?.message}>
         <Input id="password" type="password" autoComplete="new-password" autoFocus {...register('password')} />
       </FormField>

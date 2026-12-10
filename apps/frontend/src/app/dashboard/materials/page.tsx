@@ -17,6 +17,7 @@ import { InventoryTab } from './components/InventoryTab';
 import { MovementsTab } from './components/MovementsTab';
 import { SuppliersTab } from './components/SuppliersTab';
 import { RequestsTab } from './components/RequestsTab';
+import { ConsumptionNormsTab } from '@/features/materials/components/norms/ConsumptionNormsTab';
 import { useMaterials } from '@/hooks/api/use-materials';
 import { Can } from '@/components/shared/Can';
 import { downloadCsv } from '@/lib/download-csv';
@@ -30,7 +31,7 @@ const AnalyticsTab = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-72 w-full rounded-xl" />
         ))}
@@ -69,7 +70,7 @@ export default function MaterialsPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       {/* Header */}
       <motion.div
         initial={false}
@@ -99,12 +100,13 @@ export default function MaterialsPage(): React.ReactElement {
         animate={{ opacity: 1, y: 0 }}
       >
         <Tabs defaultValue="materials">
-          <TabsList className="mb-4 flex-wrap h-auto" data-tour="materials-tabs">
+          <TabsList className="mb-4 sm:flex-wrap sm:h-auto" data-tour="materials-tabs">
             <TabsTrigger value="materials">Materials</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="requests">Requests</TabsTrigger>
             <TabsTrigger value="movements">Movements</TabsTrigger>
             <TabsTrigger value="suppliers">Suppliers</TabsTrigger>
+            <TabsTrigger value="norms">Norms</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -126,6 +128,10 @@ export default function MaterialsPage(): React.ReactElement {
 
           <TabsContent value="suppliers">
             <SuppliersTab />
+          </TabsContent>
+
+          <TabsContent value="norms">
+            <ConsumptionNormsTab />
           </TabsContent>
 
           <TabsContent value="analytics">

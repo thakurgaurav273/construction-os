@@ -43,7 +43,7 @@ export function HelpCenter(): React.ReactElement {
   return (
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) closeHelp(); }}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
-        <SheetHeader className="space-y-3 border-b p-5 pr-12">
+        <SheetHeader className="space-y-3 border-b p-4 sm:p-5 pr-12">
           <div>
             <SheetTitle>Help &amp; guides</SheetTitle>
             <SheetDescription>Short, step-by-step guides for the things you do in SitePilot.</SheetDescription>

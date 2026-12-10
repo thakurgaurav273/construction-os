@@ -32,13 +32,13 @@ export default function ItemLinksPage(): React.ReactElement {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="mx-auto w-full max-w-5xl flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <div className="space-y-2">
         <Link href={`/dashboard/billing/contracts/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> {contract.data ? `${contract.data.code} · ${contract.data.title}` : 'Contract'}
         </Link>
         <h2 className="text-2xl font-bold tracking-tight">Link to client BOQ</h2>
-        <p className="text-muted-foreground">Tell SitePilot which client line each subcontract line delivers, to see margin per item.</p>
+        <p className="text-sm sm:text-base text-muted-foreground">Tell SitePilot which client line each subcontract line delivers, to see margin per item.</p>
       </div>
       {body()}
     </div>

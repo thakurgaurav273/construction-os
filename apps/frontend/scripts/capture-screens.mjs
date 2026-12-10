@@ -73,7 +73,10 @@ async function findRecordIds(request) {
   };
   const project = await getFirst('/projects?limit=1');
   const report = project ? await getFirst(`/projects/${project.id}/daily-reports?limit=1`) : undefined;
-  const raBill = await getFirst('/ra-bills?limit=1');
+  // The list takes no limit; a certified bill shows the abstract with certified quantities filled in.
+  const billsResponse = await request.get(`${API_URL}/ra-bills`);
+  const bills = billsResponse.ok() ? ((await billsResponse.json())?.data ?? []) : [];
+  const raBill = bills.find((bill) => bill.status === 'CERTIFIED') ?? bills[0];
   return { projectId: project?.id, reportId: report?.id, raBillId: raBill?.id };
 }
 

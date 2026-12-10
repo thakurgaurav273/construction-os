@@ -61,7 +61,7 @@ export class RaBillExportService {
     ]);
     const layout = [...layouts].sort((a, b) => (b.lastUsedAt?.getTime() ?? 0) - (a.lastUsedAt?.getTime() ?? 0))[0];
     const header = [
-      `${DIRECTION_PARTY[bill.contract.direction]}: ${bill.partyName ?? '—'}`,
+      `${DIRECTION_PARTY[bill.contract.direction]}: ${bill.partyName ?? '-'}`,
       `${bill.contract.code}${bill.contract.reference ? ` · WO/PO ${bill.contract.reference}` : ''} · ${bill.contract.title}`,
       `${bill.code}${bill.reference ? ` (${bill.reference})` : ''} · Period ${day(bill.periodFrom)} to ${day(bill.periodTo)} · ${bill.status}`,
     ];

@@ -1,4 +1,5 @@
 import type { AdjustmentRule, ContractDirection, MeasurementType, RaBillStatus } from './types';
+import type { VariationRateBasis, VariationStatus } from './variation-types';
 
 export const DIRECTION_LABELS: Record<ContractDirection, { label: string; short: string; party: string; description: string }> = {
   CLIENT: {
@@ -45,3 +46,16 @@ export const ADJUSTMENT_PRESETS: AdjustmentRule[] = [
 
 export const MAX_BOQ_ITEMS = 500;
 export const MAX_ADJUSTMENTS = 20;
+
+export const VARIATION_STATUS_LABELS: Record<VariationStatus, string> = {
+  RAISED: 'Raised',
+  SUBMITTED: 'Submitted',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+};
+
+export const RATE_BASIS_OPTIONS: { value: VariationRateBasis; label: string; hint: string }[] = [
+  { value: 'DSR', label: 'DSR', hint: 'From the schedule of rates' },
+  { value: 'MARKET_RATE', label: 'Market rate analysis', hint: 'Built up from material, labour and overheads' },
+  { value: 'AGREED', label: 'Agreed rate', hint: 'Negotiated with the client' },
+];

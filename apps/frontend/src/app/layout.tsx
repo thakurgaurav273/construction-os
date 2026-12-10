@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     siteName: 'SitePilot',
     locale: 'en_IN',
   },
+  // The large card uses app/opengraph-image.tsx; X falls back to the og:image when no twitter:image is set.
+  twitter: { card: 'summary_large_image' },
   title: {
     default: 'SitePilot',
     template: '%s | SitePilot',

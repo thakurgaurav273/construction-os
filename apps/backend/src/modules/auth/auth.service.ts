@@ -1,3 +1,4 @@
+import { TRIAL_DAYS } from '../plans/plan-limits';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Organization, User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -42,7 +43,8 @@ export class AuthService {
 
     const { user, organization } = await this.prisma.$transaction(async (tx) => {
       const newOrg = await tx.organization.create({
-        data: { name: dto.organizationName.trim(), slug: finalSlug, currency: 'INR', timezone: 'Asia/Kolkata' },
+        // New organizations start on Starter with a Growth trial (see plans/plan-limits.ts).
+        data: { name: dto.organizationName.trim(), slug: finalSlug, currency: 'INR', timezone: 'Asia/Kolkata', trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86_400_000) },
       });
       const newUser = await tx.user.create({
         data: { name: dto.name.trim(), email: dto.email, password: hashedPassword, status: 'ACTIVE', lastOrganizationId: newOrg.id },

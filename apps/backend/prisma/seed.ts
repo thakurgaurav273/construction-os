@@ -7,20 +7,25 @@ import {
   dateKeyToDbDate, lastDateKeys, toLocalDateKey,
 } from '../src/modules/workforce/attendance-dates';
 import { orderTotal, startOfUtcDay } from '../src/modules/procurement/procurement-math';
+import { seedBilling } from './seed-billing';
+import { seedVariations } from './seed-variations';
+import { seedEscalation } from './seed-escalation';
+import { seedReconciliation } from './seed-reconciliation';
+import { ensureDemoAccount } from './seed-demo-account';
 
 const prisma = new PrismaClient();
 
 const TEAM_MEMBERS = [
-  { name: 'Ananya Krishnan',   email: 'ananya.k@grovyn.com',  role: 'PROJECT_MANAGER' as const },
-  { name: 'Rajan Mehta',       email: 'rajan.m@grovyn.com',   role: 'SITE_ENGINEER'   as const },
-  { name: 'Divya Nair',        email: 'divya.n@grovyn.com',   role: 'PROCUREMENT'     as const },
-  { name: 'Suresh Babu',       email: 'suresh.b@grovyn.com',  role: 'FINANCE'         as const },
+  { name: 'Ananya Krishnan',   email: 'ananya.k@shreeganesh.example',  role: 'PROJECT_MANAGER' as const },
+  { name: 'Rajan Mehta',       email: 'rajan.m@shreeganesh.example',   role: 'SITE_ENGINEER'   as const },
+  { name: 'Divya Nair',        email: 'divya.n@shreeganesh.example',   role: 'PROCUREMENT'     as const },
+  { name: 'Suresh Babu',       email: 'suresh.b@shreeganesh.example',  role: 'FINANCE'         as const },
 ];
 
 const PROJECTS = [
   {
     name:              'Whitefield IT Corridor - Block C',
-    code:              'GRV-001',
+    code:              'SGC-001',
     clientName:        'Prestige Group',
     location:          'Whitefield, Bengaluru',
     description:       'Construction of a 6-storey Grade-A commercial complex comprising 2.4 lakh sq ft of leasable office space, basement parking for 420 vehicles, and a sky bridge connecting Block B. Includes smart building management systems and LEED Platinum certification compliance.',
@@ -33,7 +38,7 @@ const PROJECTS = [
   },
   {
     name:              'BBMP Drainage Rehabilitation - Zone 4',
-    code:              'GRV-002',
+    code:              'SGC-002',
     clientName:        'BBMP',
     location:          'Indiranagar, Bengaluru',
     description:       'Comprehensive stormwater drain rehabilitation across 18 km of primary and secondary drainage networks in Zone 4. Work includes de-silting, lining, manhole upgrades, and installation of smart flow sensors to enable real-time flood monitoring.',
@@ -46,7 +51,7 @@ const PROJECTS = [
   },
   {
     name:              'Sarjapur Smart Township - Phase 1',
-    code:              'GRV-003',
+    code:              'SGC-003',
     clientName:        'Brigade Group',
     location:          'Sarjapur Road, Bengaluru',
     description:       'Phase 1 of a 45-acre integrated township delivering 680 residential units across 8 towers (G+14), a clubhouse, landscaped podium, and 24 MW captive solar plant. Project includes complete internal road network, underground utilities, and STP with recycling capability.',
@@ -59,7 +64,7 @@ const PROJECTS = [
   },
   {
     name:              'Electronic City Road Widening - Package 2',
-    code:              'GRV-004',
+    code:              'SGC-004',
     clientName:        'NHAI',
     location:          'Electronic City, Bengaluru',
     description:       'Widening of 6.2 km of the Electronic City-Hosur Road corridor from 4 to 6 lanes with grade separators at 3 intersections, dedicated bus rapid transit lanes, cycle tracks, and utility duct installation. Project is currently on hold pending revised forest clearance.',
@@ -73,27 +78,27 @@ const PROJECTS = [
 ];
 
 const ACTIVITIES: Record<string, { type: string; title: string; description: string }[]> = {
-  'GRV-001': [
+  'SGC-001': [
     { type: 'report',   title: 'Daily report submitted',           description: 'Floor 4 slab pour completed. 148 workers on site. No safety incidents.' },
     { type: 'approval', title: 'Purchase order approved',          description: 'PO-2024-089 approved - Structural steel 85MT from Tata Steel @ ₹68,000/MT.' },
     { type: 'update',   title: 'Progress milestone reached',       description: 'Floor 4 structural work completed ahead of schedule by 4 days.' },
     { type: 'alert',    title: 'Material delay flagged',           description: 'Curtain wall aluminium sections delayed by supplier - 10-day impact expected.' },
     { type: 'report',   title: 'Safety audit completed',           description: 'Monthly safety audit: 0 critical findings, 3 minor observations raised.' },
   ],
-  'GRV-002': [
+  'SGC-002': [
     { type: 'report',   title: 'Survey report submitted',          description: 'Drone survey of Sector 4-A completed. 2.1 km stretch mapped for de-silting.' },
     { type: 'alert',    title: 'Underground utilities conflict',   description: 'BESCOM HT cable found at Ch. 1+240. Coordination meeting scheduled.' },
     { type: 'approval', title: 'Subcontractor invoice approved',  description: 'Invoice INV-SC-044 from Raj Excavators approved - ₹8.4L for reach Ch. 0-2 km.' },
     { type: 'update',   title: 'Milestone: Phase A complete',      description: 'De-silting and lining of Ch. 0–4.5 km accepted by BBMP site engineer.' },
   ],
-  'GRV-003': [
+  'SGC-003': [
     { type: 'approval', title: 'Handover certificate issued',      description: 'Tower A & B - 240 units handed over to Brigade Group for finishing works.' },
     { type: 'report',   title: 'Daily report submitted',           description: 'Tower C–F: floor 12 slab poured. 312 workers present. Concrete cube tests passed.' },
     { type: 'update',   title: 'STP commissioning complete',       description: '750 KLD STP commissioned and test-run for 72 hours. Results within KSPCB norms.' },
     { type: 'report',   title: 'Quality inspection passed',        description: 'IGBC auditor inspection for IGBC Green Homes certification - provisionally passed.' },
     { type: 'alert',    title: 'Scaffold clearance required',      description: 'Tower E scaffolding requires third-party clearance before Floor 13 pour.' },
   ],
-  'GRV-004': [
+  'SGC-004': [
     { type: 'alert',    title: 'Project placed on hold',           description: 'NHAI issued stop-work notice pending revised forest clearance from MoEFCC.' },
     { type: 'report',   title: 'Site closure report submitted',    description: 'All open excavations backfilled and barricaded per NHAI instructions. Equipment demobilised.' },
     { type: 'update',   title: 'Forest clearance resubmitted',     description: 'Revised Stage-1 clearance application filed with additional tree survey.' },
@@ -269,66 +274,66 @@ type WorkerSeedEntry = {
 };
 
 const WORKER_SEEDS: WorkerSeedEntry[] = [
-  { name: 'Rajesh Kumar', initials: 'RK', role: 'Site Supervisor', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43210', email: 'rajesh.kumar@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:32 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Sunita Kumar', phone: '+91 98766 00001', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Suresh Sharma', initials: 'SS', role: 'Foundation Specialist', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-002', phone: '+91 98765 43211', email: 'suresh.sharma@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Kavita Sharma', phone: '+91 98766 00002', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Dinesh Patel', initials: 'DP', role: 'Excavation Operator', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43212', email: 'dinesh.patel@sitepilot.in', status: 'ACTIVE', experienceYears: 6, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Meena Patel', phone: '+91 98766 00003', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Mahesh Yadav', initials: 'MY', role: 'Grading Specialist', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43213', email: 'mahesh.yadav@sitepilot.in', status: 'LATE', experienceYears: 10, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 09:20 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Priya Yadav', phone: '+91 98766 00004', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_E, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Ramesh Singh', initials: 'RS', role: 'Civil Supervisor', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-002', phone: '+91 98765 43214', email: 'ramesh.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 15, shift: 'DAY', attendancePercent: 97, lastCheckIn: 'Today, 07:15 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Geeta Singh', phone: '+91 98766 00005', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Arun Mishra', initials: 'AM', role: 'Formwork Carpenter', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-004', phone: '+91 98765 43215', email: 'arun.mishra@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 08:02 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Rekha Mishra', phone: '+91 98766 00006', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Narendra Kumar', initials: 'NK', role: 'Ground Leveling Worker', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-001', phone: '+91 98765 43216', email: 'narendra.kumar@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 71, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Lata Kumar', phone: '+91 98766 00007', relation: 'Wife' }, skills: W_CIVIL.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
-  { name: 'Pankaj Verma', initials: 'PV', role: 'Civil Technician', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43217', email: 'pankaj.verma@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'NIGHT', attendancePercent: 88, lastCheckIn: 'Today, 08:30 PM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Anita Verma', phone: '+91 98766 00008', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C], ppeCompliant: true },
-  { name: 'Santosh Gupta', initials: 'SG', role: 'Foundation Inspector', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43218', email: 'santosh.gupta@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Shanti Gupta', phone: '+91 98766 00009', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Vinod Chauhan', initials: 'VC', role: 'Drain Layer', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43219', email: 'vinod.chauhan@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 83, lastCheckIn: 'Today, 08:05 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Savita Chauhan', phone: '+91 98766 00010', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Mohan Lal', initials: 'ML', role: 'Site Helper', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-004', phone: '+91 98765 43220', email: 'mohan.lal@sitepilot.in', status: 'ON_LEAVE', experienceYears: 2, shift: 'DAY', attendancePercent: 78, lastCheckIn: '5 days ago', supervisor: 'Arun Mishra', emergencyContact: { name: 'Maya Lal', phone: '+91 98766 00011', relation: 'Wife' }, skills: W_CIVIL.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
-  { name: 'Deepak Rawat', initials: 'DR', role: 'Concreting Worker', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43221', email: 'deepak.rawat@sitepilot.in', status: 'ACTIVE', experienceYears: 4, shift: 'DAY', attendancePercent: 85, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Nisha Rawat', phone: '+91 98766 00012', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Rohit Kumar', initials: 'RoK', role: 'Survey Assistant', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43222', email: 'rohit.kumar@sitepilot.in', status: 'ACTIVE', experienceYears: 3, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Pankaj Verma', emergencyContact: { name: 'Pooja Kumar', phone: '+91 98766 00013', relation: 'Sister' }, skills: W_CIVIL, certifications: [CV_C, MF_C], ppeCompliant: true },
-  { name: 'Alok Pandey', initials: 'AP', role: 'Ground Worker', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43223', email: 'alok.pandey@sitepilot.in', status: 'LATE', experienceYears: 5, shift: 'DAY', attendancePercent: 79, lastCheckIn: 'Today, 09:45 AM', supervisor: 'Vinod Chauhan', emergencyContact: { name: 'Sarla Pandey', phone: '+91 98766 00014', relation: 'Mother' }, skills: W_CIVIL.slice(0,3), certifications: [CV_E, HS_E, MF_E], ppeCompliant: true },
-  { name: 'Vikram Reddy', initials: 'VR', role: 'Lead Electrician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43224', email: 'vikram.reddy@sitepilot.in', status: 'ACTIVE', experienceYears: 14, shift: 'DAY', attendancePercent: 96, lastCheckIn: 'Today, 07:28 AM', supervisor: 'Srinivasa Rao', emergencyContact: { name: 'Padmaja Reddy', phone: '+91 98766 00015', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Chandrasekhar Rao', initials: 'CR', role: 'Panel Technician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43225', email: 'chandrasekhar.rao@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:42 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Vasantha Rao', phone: '+91 98766 00016', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Venkatesh Pillai', initials: 'VP', role: 'Wiring Specialist', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43226', email: 'venkatesh.pillai@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:50 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Lalitha Pillai', phone: '+91 98766 00017', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Murugan Ramasamy', initials: 'MR', role: 'Cable Technician', trade: 'Electrical', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43227', email: 'murugan.ramasamy@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'DAY', attendancePercent: 84, lastCheckIn: 'Today, 09:10 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Kavitha Ramasamy', phone: '+91 98766 00018', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_E, MF_C], ppeCompliant: true },
-  { name: 'Krishnan Nair', initials: 'KN', role: 'Electrical Inspector', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43228', email: 'krishnan.nair@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:35 AM', supervisor: 'Srinivasa Rao', emergencyContact: { name: 'Sreelekha Nair', phone: '+91 98766 00019', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, FA_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Subramanian Menon', initials: 'SM', role: 'LV Electrician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-004', phone: '+91 98765 43229', email: 'subramanian.menon@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Vimala Menon', phone: '+91 98766 00020', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Balaji Hegde', initials: 'BH', role: 'Electrician Helper', trade: 'Electrical', type: 'SUBCONTRACTOR', projectCode: 'GRV-001', phone: '+91 98765 43230', email: 'balaji.hegde@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 72, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Venkatesh Pillai', emergencyContact: { name: 'Shantala Hegde', phone: '+91 98766 00021', relation: 'Mother' }, skills: W_ELEC.slice(0,3), certifications: [EL_X, MF_X, PP_X], ppeCompliant: false },
-  { name: 'Nagaraju Naidu', initials: 'NN', role: 'HV Technician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43231', email: 'nagaraju.naidu@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'NIGHT', attendancePercent: 87, lastCheckIn: 'Today, 08:00 PM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Sarada Naidu', phone: '+91 98766 00022', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Ramakrishna Iyer', initials: 'RI', role: 'Testing Specialist', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-002', phone: '+91 98765 43232', email: 'ramakrishna.iyer@sitepilot.in', status: 'ACTIVE', experienceYears: 16, shift: 'DAY', attendancePercent: 98, lastCheckIn: 'Today, 07:20 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Gomathi Iyer', phone: '+91 98766 00023', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Srinivasa Rao', initials: 'SR', role: 'Commissioning Engineer', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43233', email: 'srinivasa.rao@sitepilot.in', status: 'ON_LEAVE', experienceYears: 13, shift: 'DAY', attendancePercent: 90, lastCheckIn: '3 days ago', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Durga Rao', phone: '+91 98766 00024', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Arjun Thakur', initials: 'AT', role: 'Lead Steel Fixer', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43234', email: 'arjun.thakur@sitepilot.in', status: 'ACTIVE', experienceYears: 13, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:30 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Priti Thakur', phone: '+91 98766 00025', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Bharat Bhushan', initials: 'BB', role: 'Rebar Specialist', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43235', email: 'bharat.bhushan@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Usha Bhushan', phone: '+91 98766 00026', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Devendra Mehra', initials: 'DM', role: 'Structural Steel Fixer', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43236', email: 'devendra.mehra@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 85, lastCheckIn: 'Today, 08:00 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Kamla Mehra', phone: '+91 98766 00027', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Lokesh Bajpai', initials: 'LB', role: 'Steel Inspector', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43237', email: 'lokesh.bajpai@sitepilot.in', status: 'LATE', experienceYears: 11, shift: 'DAY', attendancePercent: 80, lastCheckIn: 'Today, 09:35 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Meena Bajpai', phone: '+91 98766 00028', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_E, FA_E, MF_C], ppeCompliant: true },
-  { name: 'Tarun Thakur', initials: 'TT', role: 'Rebar Bender', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43238', email: 'tarun.thakur@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 08:10 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Ritu Thakur', phone: '+91 98766 00029', relation: 'Sister' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Harish Garg', initials: 'HG', role: 'Structural Welder', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43239', email: 'harish.garg@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:45 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Seema Garg', phone: '+91 98766 00030', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Sunil Shukla', initials: 'SSh', role: 'Rebar Fixer', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43240', email: 'sunil.shukla@sitepilot.in', status: 'ABSENT', experienceYears: 4, shift: 'DAY', attendancePercent: 75, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Pushpa Shukla', phone: '+91 98766 00031', relation: 'Mother' }, skills: W_STEEL.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
-  { name: 'Nitin Singh', initials: 'NS', role: 'Steel Rigger', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43241', email: 'nitin.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Anjali Singh', phone: '+91 98766 00032', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Mohammed Shaikh', initials: 'MS', role: 'Concrete Foreman', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43242', email: 'mohammed.shaikh@sitepilot.in', status: 'ACTIVE', experienceYears: 15, shift: 'DAY', attendancePercent: 97, lastCheckIn: 'Today, 07:25 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Fatima Shaikh', phone: '+91 98766 00033', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Salim Khan', initials: 'SK', role: 'Pump Operator', trade: 'Concrete', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43243', email: 'salim.khan@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 07:50 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Reshma Khan', phone: '+91 98766 00034', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, EQ_C, MF_C], ppeCompliant: true },
-  { name: 'Raza Hussain', initials: 'RH', role: 'Concrete Finisher', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43244', email: 'raza.hussain@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Zarina Hussain', phone: '+91 98766 00035', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, MF_C, OS_C], ppeCompliant: true },
-  { name: 'Imran Ali', initials: 'IA', role: 'Batching Technician', trade: 'Concrete', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43245', email: 'imran.ali@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'NIGHT', attendancePercent: 81, lastCheckIn: 'Today, 09:50 PM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Sabina Ali', phone: '+91 98766 00036', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_E, FA_E, MF_E], ppeCompliant: true },
-  { name: 'Noor Ahmed', initials: 'NA', role: 'Quality Inspector', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43246', email: 'noor.ahmed@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Ayesha Ahmed', phone: '+91 98766 00037', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Yusuf Khan', initials: 'YK', role: 'Concreting Helper', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43247', email: 'yusuf.khan@sitepilot.in', status: 'ABSENT', experienceYears: 7, shift: 'DAY', attendancePercent: 77, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Raza Hussain', emergencyContact: { name: 'Hina Khan', phone: '+91 98766 00038', relation: 'Wife' }, skills: W_CONCRETE.slice(0,3), certifications: [CV_X, MF_X], ppeCompliant: false },
-  { name: 'Kuldeep Arora', initials: 'KA', role: 'Mechanical Engineer', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43248', email: 'kuldeep.arora@sitepilot.in', status: 'ACTIVE', experienceYears: 14, shift: 'DAY', attendancePercent: 96, lastCheckIn: 'Today, 07:30 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Neha Arora', phone: '+91 98766 00039', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Gurpreet Singh', initials: 'GS', role: 'HVAC Technician', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43249', email: 'gurpreet.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 92, lastCheckIn: 'Today, 07:45 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Harpreet Kaur', phone: '+91 98766 00040', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Harjinder Dhillon', initials: 'HD', role: 'Pipe Fitter', trade: 'Mechanical', type: 'SUBCONTRACTOR', projectCode: 'GRV-001', phone: '+91 98765 43250', email: 'harjinder.dhillon@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Amrit Kaur', phone: '+91 98766 00041', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Paramjit Bains', initials: 'PB', role: 'Mechanical Helper', trade: 'Mechanical', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43251', email: 'paramjit.bains@sitepilot.in', status: 'ON_LEAVE', experienceYears: 4, shift: 'DAY', attendancePercent: 79, lastCheckIn: '4 days ago', supervisor: 'Harjinder Dhillon', emergencyContact: { name: 'Jaswinder Bains', phone: '+91 98766 00042', relation: 'Brother' }, skills: W_MECH.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
-  { name: 'Sukhwinder Gill', initials: 'SGi', role: 'Equipment Technician', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'GRV-004', phone: '+91 98765 43252', email: 'sukhwinder.gill@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Mandeep Kaur', phone: '+91 98766 00043', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Manpreet Kaur', initials: 'MK', role: 'HVAC Inspector', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43253', email: 'manpreet.kaur@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 90, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Gurjeet Kaur', phone: '+91 98766 00044', relation: 'Mother' }, skills: W_MECH, certifications: [CV_C, FA_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Ramesh Nair', initials: 'RN', role: 'Lead Mason', trade: 'Masonry', type: 'EMPLOYEE', projectCode: 'GRV-004', phone: '+91 98765 43254', email: 'ramesh.nair@sitepilot.in', status: 'ACTIVE', experienceYears: 16, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:35 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Saritha Nair', phone: '+91 98766 00045', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Pradeep Pillai', initials: 'PP2', role: 'Block Layer', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'GRV-001', phone: '+91 98765 43255', email: 'pradeep.pillai@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 84, lastCheckIn: 'Today, 08:00 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Lissy Pillai', phone: '+91 98766 00046', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, MF_C], ppeCompliant: true },
-  { name: 'Sanjay Menon', initials: 'SjM', role: 'Tile Expert', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43256', email: 'sanjay.menon@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Sheela Menon', phone: '+91 98766 00047', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Anil Krishnan', initials: 'AK', role: 'Plasterer', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43257', email: 'anil.krishnan@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'DAY', attendancePercent: 80, lastCheckIn: 'Today, 09:30 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Sindhu Krishnan', phone: '+91 98766 00048', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_E, MF_E], ppeCompliant: true },
-  { name: 'Babu Thomas', initials: 'BT', role: 'Mason Helper', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'GRV-004', phone: '+91 98765 43258', email: 'babu.thomas@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 71, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Mariamma Thomas', phone: '+91 98766 00049', relation: 'Mother' }, skills: W_MASONRY.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
-  { name: 'Gurdeep Singh', initials: 'GuS', role: 'Crane Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43259', email: 'gurdeep.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 18, shift: 'DAY', attendancePercent: 98, lastCheckIn: 'Today, 07:10 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Baljit Kaur', phone: '+91 98766 00050', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, OS_C, FA_C, MF_C, PP_C], ppeCompliant: true },
-  { name: 'Ravinder Yadav', initials: 'RY', role: 'Excavator Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'GRV-002', phone: '+91 98765 43260', email: 'ravinder.yadav@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:25 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Kamla Yadav', phone: '+91 98766 00051', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Jagdish Prasad', initials: 'JP', role: 'Forklift Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43261', email: 'jagdish.prasad@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Gurdeep Singh', emergencyContact: { name: 'Mridula Prasad', phone: '+91 98766 00052', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, MF_C], ppeCompliant: true },
-  { name: 'Ashok Dubey', initials: 'AD', role: 'JCB Operator', trade: 'Equipment Operation', type: 'SUBCONTRACTOR', projectCode: 'GRV-004', phone: '+91 98765 43262', email: 'ashok.dubey@sitepilot.in', status: 'LATE', experienceYears: 7, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 09:55 AM', supervisor: 'Ravinder Yadav', emergencyContact: { name: 'Reena Dubey', phone: '+91 98766 00053', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, MF_E], ppeCompliant: true },
-  { name: 'Vivek Trivedi', initials: 'VT', role: 'Senior Plumber', trade: 'Plumbing', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43263', email: 'vivek.trivedi@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:38 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Swati Trivedi', phone: '+91 98766 00054', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Gaurav Saxena', initials: 'GaS', role: 'Pipe Fitter', trade: 'Plumbing', type: 'EMPLOYEE', projectCode: 'GRV-003', phone: '+91 98765 43264', email: 'gaurav.saxena@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Vivek Trivedi', emergencyContact: { name: 'Megha Saxena', phone: '+91 98766 00055', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Manoj Bhatt', initials: 'MBh', role: 'Drainage Specialist', trade: 'Plumbing', type: 'SUBCONTRACTOR', projectCode: 'GRV-002', phone: '+91 98765 43265', email: 'manoj.bhatt@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Vivek Trivedi', emergencyContact: { name: 'Poonam Bhatt', phone: '+91 98766 00056', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
-  { name: 'Ramendra Singh', initials: 'RmS', role: 'Lead Carpenter', trade: 'Carpentry', type: 'EMPLOYEE', projectCode: 'GRV-001', phone: '+91 98765 43266', email: 'ramendra.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 13, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:32 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Usha Singh', phone: '+91 98766 00057', relation: 'Wife' }, skills: W_CARPENTRY, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
-  { name: 'Bittu Sharma', initials: 'BiS', role: 'Carpenter Helper', trade: 'Carpentry', type: 'SUBCONTRACTOR', projectCode: 'GRV-003', phone: '+91 98765 43267', email: 'bittu.sharma@sitepilot.in', status: 'ON_LEAVE', experienceYears: 4, shift: 'DAY', attendancePercent: 75, lastCheckIn: '6 days ago', supervisor: 'Ramendra Singh', emergencyContact: { name: 'Rita Sharma', phone: '+91 98766 00058', relation: 'Wife' }, skills: W_CARPENTRY.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
-  { name: 'Lalit Gupta', initials: 'LG', role: 'Senior Painter', trade: 'Painting', type: 'SUBCONTRACTOR', projectCode: 'GRV-001', phone: '+91 98765 43268', email: 'lalit.gupta@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 08:05 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Savita Gupta', phone: '+91 98766 00059', relation: 'Wife' }, skills: W_PAINTING, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
-  { name: 'Prakash Yadav', initials: 'PrY', role: 'Painter Helper', trade: 'Painting', type: 'SUBCONTRACTOR', projectCode: 'GRV-004', phone: '+91 98765 43269', email: 'prakash.yadav@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 81, lastCheckIn: 'Today, 08:12 AM', supervisor: 'Lalit Gupta', emergencyContact: { name: 'Sarita Yadav', phone: '+91 98766 00060', relation: 'Wife' }, skills: W_PAINTING, certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Rajesh Kumar', initials: 'RK', role: 'Site Supervisor', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43210', email: 'rajesh.kumar@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:32 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Sunita Kumar', phone: '+91 98766 00001', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Suresh Sharma', initials: 'SS', role: 'Foundation Specialist', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-002', phone: '+91 98765 43211', email: 'suresh.sharma@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Kavita Sharma', phone: '+91 98766 00002', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Dinesh Patel', initials: 'DP', role: 'Excavation Operator', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43212', email: 'dinesh.patel@sitepilot.in', status: 'ACTIVE', experienceYears: 6, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Meena Patel', phone: '+91 98766 00003', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Mahesh Yadav', initials: 'MY', role: 'Grading Specialist', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43213', email: 'mahesh.yadav@sitepilot.in', status: 'LATE', experienceYears: 10, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 09:20 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Priya Yadav', phone: '+91 98766 00004', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_E, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Ramesh Singh', initials: 'RS', role: 'Civil Supervisor', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-002', phone: '+91 98765 43214', email: 'ramesh.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 15, shift: 'DAY', attendancePercent: 97, lastCheckIn: 'Today, 07:15 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Geeta Singh', phone: '+91 98766 00005', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Arun Mishra', initials: 'AM', role: 'Formwork Carpenter', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-004', phone: '+91 98765 43215', email: 'arun.mishra@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 08:02 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Rekha Mishra', phone: '+91 98766 00006', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Narendra Kumar', initials: 'NK', role: 'Ground Leveling Worker', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-001', phone: '+91 98765 43216', email: 'narendra.kumar@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 71, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Lata Kumar', phone: '+91 98766 00007', relation: 'Wife' }, skills: W_CIVIL.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
+  { name: 'Pankaj Verma', initials: 'PV', role: 'Civil Technician', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43217', email: 'pankaj.verma@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'NIGHT', attendancePercent: 88, lastCheckIn: 'Today, 08:30 PM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Anita Verma', phone: '+91 98766 00008', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, HS_C], ppeCompliant: true },
+  { name: 'Santosh Gupta', initials: 'SG', role: 'Foundation Inspector', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43218', email: 'santosh.gupta@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Shanti Gupta', phone: '+91 98766 00009', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Vinod Chauhan', initials: 'VC', role: 'Drain Layer', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43219', email: 'vinod.chauhan@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 83, lastCheckIn: 'Today, 08:05 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Savita Chauhan', phone: '+91 98766 00010', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Mohan Lal', initials: 'ML', role: 'Site Helper', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-004', phone: '+91 98765 43220', email: 'mohan.lal@sitepilot.in', status: 'ON_LEAVE', experienceYears: 2, shift: 'DAY', attendancePercent: 78, lastCheckIn: '5 days ago', supervisor: 'Arun Mishra', emergencyContact: { name: 'Maya Lal', phone: '+91 98766 00011', relation: 'Wife' }, skills: W_CIVIL.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Deepak Rawat', initials: 'DR', role: 'Concreting Worker', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43221', email: 'deepak.rawat@sitepilot.in', status: 'ACTIVE', experienceYears: 4, shift: 'DAY', attendancePercent: 85, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Rajesh Kumar', emergencyContact: { name: 'Nisha Rawat', phone: '+91 98766 00012', relation: 'Wife' }, skills: W_CIVIL, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Rohit Kumar', initials: 'RoK', role: 'Survey Assistant', trade: 'Civil', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43222', email: 'rohit.kumar@sitepilot.in', status: 'ACTIVE', experienceYears: 3, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Pankaj Verma', emergencyContact: { name: 'Pooja Kumar', phone: '+91 98766 00013', relation: 'Sister' }, skills: W_CIVIL, certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Alok Pandey', initials: 'AP', role: 'Ground Worker', trade: 'Civil', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43223', email: 'alok.pandey@sitepilot.in', status: 'LATE', experienceYears: 5, shift: 'DAY', attendancePercent: 79, lastCheckIn: 'Today, 09:45 AM', supervisor: 'Vinod Chauhan', emergencyContact: { name: 'Sarla Pandey', phone: '+91 98766 00014', relation: 'Mother' }, skills: W_CIVIL.slice(0,3), certifications: [CV_E, HS_E, MF_E], ppeCompliant: true },
+  { name: 'Vikram Reddy', initials: 'VR', role: 'Lead Electrician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43224', email: 'vikram.reddy@sitepilot.in', status: 'ACTIVE', experienceYears: 14, shift: 'DAY', attendancePercent: 96, lastCheckIn: 'Today, 07:28 AM', supervisor: 'Srinivasa Rao', emergencyContact: { name: 'Padmaja Reddy', phone: '+91 98766 00015', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Chandrasekhar Rao', initials: 'CR', role: 'Panel Technician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43225', email: 'chandrasekhar.rao@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:42 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Vasantha Rao', phone: '+91 98766 00016', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Venkatesh Pillai', initials: 'VP', role: 'Wiring Specialist', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43226', email: 'venkatesh.pillai@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:50 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Lalitha Pillai', phone: '+91 98766 00017', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Murugan Ramasamy', initials: 'MR', role: 'Cable Technician', trade: 'Electrical', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43227', email: 'murugan.ramasamy@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'DAY', attendancePercent: 84, lastCheckIn: 'Today, 09:10 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Kavitha Ramasamy', phone: '+91 98766 00018', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_E, MF_C], ppeCompliant: true },
+  { name: 'Krishnan Nair', initials: 'KN', role: 'Electrical Inspector', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43228', email: 'krishnan.nair@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:35 AM', supervisor: 'Srinivasa Rao', emergencyContact: { name: 'Sreelekha Nair', phone: '+91 98766 00019', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, FA_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Subramanian Menon', initials: 'SM', role: 'LV Electrician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-004', phone: '+91 98765 43229', email: 'subramanian.menon@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Vimala Menon', phone: '+91 98766 00020', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Balaji Hegde', initials: 'BH', role: 'Electrician Helper', trade: 'Electrical', type: 'SUBCONTRACTOR', projectCode: 'SGC-001', phone: '+91 98765 43230', email: 'balaji.hegde@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 72, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Venkatesh Pillai', emergencyContact: { name: 'Shantala Hegde', phone: '+91 98766 00021', relation: 'Mother' }, skills: W_ELEC.slice(0,3), certifications: [EL_X, MF_X, PP_X], ppeCompliant: false },
+  { name: 'Nagaraju Naidu', initials: 'NN', role: 'HV Technician', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43231', email: 'nagaraju.naidu@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'NIGHT', attendancePercent: 87, lastCheckIn: 'Today, 08:00 PM', supervisor: 'Vikram Reddy', emergencyContact: { name: 'Sarada Naidu', phone: '+91 98766 00022', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Ramakrishna Iyer', initials: 'RI', role: 'Testing Specialist', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-002', phone: '+91 98765 43232', email: 'ramakrishna.iyer@sitepilot.in', status: 'ACTIVE', experienceYears: 16, shift: 'DAY', attendancePercent: 98, lastCheckIn: 'Today, 07:20 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Gomathi Iyer', phone: '+91 98766 00023', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Srinivasa Rao', initials: 'SR', role: 'Commissioning Engineer', trade: 'Electrical', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43233', email: 'srinivasa.rao@sitepilot.in', status: 'ON_LEAVE', experienceYears: 13, shift: 'DAY', attendancePercent: 90, lastCheckIn: '3 days ago', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Durga Rao', phone: '+91 98766 00024', relation: 'Wife' }, skills: W_ELEC, certifications: [CV_C, EL_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Arjun Thakur', initials: 'AT', role: 'Lead Steel Fixer', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43234', email: 'arjun.thakur@sitepilot.in', status: 'ACTIVE', experienceYears: 13, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:30 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Priti Thakur', phone: '+91 98766 00025', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Bharat Bhushan', initials: 'BB', role: 'Rebar Specialist', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43235', email: 'bharat.bhushan@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Usha Bhushan', phone: '+91 98766 00026', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Devendra Mehra', initials: 'DM', role: 'Structural Steel Fixer', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43236', email: 'devendra.mehra@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 85, lastCheckIn: 'Today, 08:00 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Kamla Mehra', phone: '+91 98766 00027', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Lokesh Bajpai', initials: 'LB', role: 'Steel Inspector', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43237', email: 'lokesh.bajpai@sitepilot.in', status: 'LATE', experienceYears: 11, shift: 'DAY', attendancePercent: 80, lastCheckIn: 'Today, 09:35 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Meena Bajpai', phone: '+91 98766 00028', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, HS_E, FA_E, MF_C], ppeCompliant: true },
+  { name: 'Tarun Thakur', initials: 'TT', role: 'Rebar Bender', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43238', email: 'tarun.thakur@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 08:10 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Ritu Thakur', phone: '+91 98766 00029', relation: 'Sister' }, skills: W_STEEL, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Harish Garg', initials: 'HG', role: 'Structural Welder', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43239', email: 'harish.garg@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:45 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Seema Garg', phone: '+91 98766 00030', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Sunil Shukla', initials: 'SSh', role: 'Rebar Fixer', trade: 'Steel Fixing', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43240', email: 'sunil.shukla@sitepilot.in', status: 'ABSENT', experienceYears: 4, shift: 'DAY', attendancePercent: 75, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Pushpa Shukla', phone: '+91 98766 00031', relation: 'Mother' }, skills: W_STEEL.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
+  { name: 'Nitin Singh', initials: 'NS', role: 'Steel Rigger', trade: 'Steel Fixing', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43241', email: 'nitin.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Arjun Thakur', emergencyContact: { name: 'Anjali Singh', phone: '+91 98766 00032', relation: 'Wife' }, skills: W_STEEL, certifications: [CV_C, FA_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Mohammed Shaikh', initials: 'MS', role: 'Concrete Foreman', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43242', email: 'mohammed.shaikh@sitepilot.in', status: 'ACTIVE', experienceYears: 15, shift: 'DAY', attendancePercent: 97, lastCheckIn: 'Today, 07:25 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Fatima Shaikh', phone: '+91 98766 00033', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Salim Khan', initials: 'SK', role: 'Pump Operator', trade: 'Concrete', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43243', email: 'salim.khan@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 07:50 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Reshma Khan', phone: '+91 98766 00034', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, EQ_C, MF_C], ppeCompliant: true },
+  { name: 'Raza Hussain', initials: 'RH', role: 'Concrete Finisher', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43244', email: 'raza.hussain@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Zarina Hussain', phone: '+91 98766 00035', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, MF_C, OS_C], ppeCompliant: true },
+  { name: 'Imran Ali', initials: 'IA', role: 'Batching Technician', trade: 'Concrete', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43245', email: 'imran.ali@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'NIGHT', attendancePercent: 81, lastCheckIn: 'Today, 09:50 PM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Sabina Ali', phone: '+91 98766 00036', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_E, FA_E, MF_E], ppeCompliant: true },
+  { name: 'Noor Ahmed', initials: 'NA', role: 'Quality Inspector', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43246', email: 'noor.ahmed@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Mohammed Shaikh', emergencyContact: { name: 'Ayesha Ahmed', phone: '+91 98766 00037', relation: 'Wife' }, skills: W_CONCRETE, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Yusuf Khan', initials: 'YK', role: 'Concreting Helper', trade: 'Concrete', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43247', email: 'yusuf.khan@sitepilot.in', status: 'ABSENT', experienceYears: 7, shift: 'DAY', attendancePercent: 77, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Raza Hussain', emergencyContact: { name: 'Hina Khan', phone: '+91 98766 00038', relation: 'Wife' }, skills: W_CONCRETE.slice(0,3), certifications: [CV_X, MF_X], ppeCompliant: false },
+  { name: 'Kuldeep Arora', initials: 'KA', role: 'Mechanical Engineer', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43248', email: 'kuldeep.arora@sitepilot.in', status: 'ACTIVE', experienceYears: 14, shift: 'DAY', attendancePercent: 96, lastCheckIn: 'Today, 07:30 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Neha Arora', phone: '+91 98766 00039', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Gurpreet Singh', initials: 'GS', role: 'HVAC Technician', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43249', email: 'gurpreet.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 92, lastCheckIn: 'Today, 07:45 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Harpreet Kaur', phone: '+91 98766 00040', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Harjinder Dhillon', initials: 'HD', role: 'Pipe Fitter', trade: 'Mechanical', type: 'SUBCONTRACTOR', projectCode: 'SGC-001', phone: '+91 98765 43250', email: 'harjinder.dhillon@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Amrit Kaur', phone: '+91 98766 00041', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Paramjit Bains', initials: 'PB', role: 'Mechanical Helper', trade: 'Mechanical', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43251', email: 'paramjit.bains@sitepilot.in', status: 'ON_LEAVE', experienceYears: 4, shift: 'DAY', attendancePercent: 79, lastCheckIn: '4 days ago', supervisor: 'Harjinder Dhillon', emergencyContact: { name: 'Jaswinder Bains', phone: '+91 98766 00042', relation: 'Brother' }, skills: W_MECH.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Sukhwinder Gill', initials: 'SGi', role: 'Equipment Technician', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'SGC-004', phone: '+91 98765 43252', email: 'sukhwinder.gill@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 91, lastCheckIn: 'Today, 07:40 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Mandeep Kaur', phone: '+91 98766 00043', relation: 'Wife' }, skills: W_MECH, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Manpreet Kaur', initials: 'MK', role: 'HVAC Inspector', trade: 'Mechanical', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43253', email: 'manpreet.kaur@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 90, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Gurjeet Kaur', phone: '+91 98766 00044', relation: 'Mother' }, skills: W_MECH, certifications: [CV_C, FA_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Ramesh Nair', initials: 'RN', role: 'Lead Mason', trade: 'Masonry', type: 'EMPLOYEE', projectCode: 'SGC-004', phone: '+91 98765 43254', email: 'ramesh.nair@sitepilot.in', status: 'ACTIVE', experienceYears: 16, shift: 'DAY', attendancePercent: 95, lastCheckIn: 'Today, 07:35 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Saritha Nair', phone: '+91 98766 00045', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, FA_C, OS_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Pradeep Pillai', initials: 'PP2', role: 'Block Layer', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'SGC-001', phone: '+91 98765 43255', email: 'pradeep.pillai@sitepilot.in', status: 'ACTIVE', experienceYears: 8, shift: 'DAY', attendancePercent: 84, lastCheckIn: 'Today, 08:00 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Lissy Pillai', phone: '+91 98766 00046', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Sanjay Menon', initials: 'SjM', role: 'Tile Expert', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43256', email: 'sanjay.menon@sitepilot.in', status: 'ACTIVE', experienceYears: 10, shift: 'DAY', attendancePercent: 87, lastCheckIn: 'Today, 07:55 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Sheela Menon', phone: '+91 98766 00047', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Anil Krishnan', initials: 'AK', role: 'Plasterer', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43257', email: 'anil.krishnan@sitepilot.in', status: 'LATE', experienceYears: 6, shift: 'DAY', attendancePercent: 80, lastCheckIn: 'Today, 09:30 AM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Sindhu Krishnan', phone: '+91 98766 00048', relation: 'Wife' }, skills: W_MASONRY, certifications: [CV_E, MF_E], ppeCompliant: true },
+  { name: 'Babu Thomas', initials: 'BT', role: 'Mason Helper', trade: 'Masonry', type: 'SUBCONTRACTOR', projectCode: 'SGC-004', phone: '+91 98765 43258', email: 'babu.thomas@sitepilot.in', status: 'ABSENT', experienceYears: 3, shift: 'DAY', attendancePercent: 71, lastCheckIn: 'Yesterday, 05:30 PM', supervisor: 'Ramesh Nair', emergencyContact: { name: 'Mariamma Thomas', phone: '+91 98766 00049', relation: 'Mother' }, skills: W_MASONRY.slice(0,3), certifications: [CV_X, MF_X, PP_X], ppeCompliant: false },
+  { name: 'Gurdeep Singh', initials: 'GuS', role: 'Crane Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43259', email: 'gurdeep.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 18, shift: 'DAY', attendancePercent: 98, lastCheckIn: 'Today, 07:10 AM', supervisor: 'Ananya Krishnan', emergencyContact: { name: 'Baljit Kaur', phone: '+91 98766 00050', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, OS_C, FA_C, MF_C, PP_C], ppeCompliant: true },
+  { name: 'Ravinder Yadav', initials: 'RY', role: 'Excavator Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'SGC-002', phone: '+91 98765 43260', email: 'ravinder.yadav@sitepilot.in', status: 'ACTIVE', experienceYears: 12, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:25 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Kamla Yadav', phone: '+91 98766 00051', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Jagdish Prasad', initials: 'JP', role: 'Forklift Operator', trade: 'Equipment Operation', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43261', email: 'jagdish.prasad@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 89, lastCheckIn: 'Today, 07:48 AM', supervisor: 'Gurdeep Singh', emergencyContact: { name: 'Mridula Prasad', phone: '+91 98766 00052', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, MF_C], ppeCompliant: true },
+  { name: 'Ashok Dubey', initials: 'AD', role: 'JCB Operator', trade: 'Equipment Operation', type: 'SUBCONTRACTOR', projectCode: 'SGC-004', phone: '+91 98765 43262', email: 'ashok.dubey@sitepilot.in', status: 'LATE', experienceYears: 7, shift: 'DAY', attendancePercent: 82, lastCheckIn: 'Today, 09:55 AM', supervisor: 'Ravinder Yadav', emergencyContact: { name: 'Reena Dubey', phone: '+91 98766 00053', relation: 'Wife' }, skills: W_EQUIP, certifications: [CV_C, EQ_C, MF_E], ppeCompliant: true },
+  { name: 'Vivek Trivedi', initials: 'VT', role: 'Senior Plumber', trade: 'Plumbing', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43263', email: 'vivek.trivedi@sitepilot.in', status: 'ACTIVE', experienceYears: 11, shift: 'DAY', attendancePercent: 93, lastCheckIn: 'Today, 07:38 AM', supervisor: 'Kuldeep Arora', emergencyContact: { name: 'Swati Trivedi', phone: '+91 98766 00054', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Gaurav Saxena', initials: 'GaS', role: 'Pipe Fitter', trade: 'Plumbing', type: 'EMPLOYEE', projectCode: 'SGC-003', phone: '+91 98765 43264', email: 'gaurav.saxena@sitepilot.in', status: 'ACTIVE', experienceYears: 7, shift: 'DAY', attendancePercent: 88, lastCheckIn: 'Today, 07:52 AM', supervisor: 'Vivek Trivedi', emergencyContact: { name: 'Megha Saxena', phone: '+91 98766 00055', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Manoj Bhatt', initials: 'MBh', role: 'Drainage Specialist', trade: 'Plumbing', type: 'SUBCONTRACTOR', projectCode: 'SGC-002', phone: '+91 98765 43265', email: 'manoj.bhatt@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 07:58 AM', supervisor: 'Vivek Trivedi', emergencyContact: { name: 'Poonam Bhatt', phone: '+91 98766 00056', relation: 'Wife' }, skills: W_PLUMBING, certifications: [CV_C, HS_C, MF_C], ppeCompliant: true },
+  { name: 'Ramendra Singh', initials: 'RmS', role: 'Lead Carpenter', trade: 'Carpentry', type: 'EMPLOYEE', projectCode: 'SGC-001', phone: '+91 98765 43266', email: 'ramendra.singh@sitepilot.in', status: 'ACTIVE', experienceYears: 13, shift: 'DAY', attendancePercent: 94, lastCheckIn: 'Today, 07:32 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Usha Singh', phone: '+91 98766 00057', relation: 'Wife' }, skills: W_CARPENTRY, certifications: [CV_C, FA_C, OS_C, MF_C], ppeCompliant: true },
+  { name: 'Bittu Sharma', initials: 'BiS', role: 'Carpenter Helper', trade: 'Carpentry', type: 'SUBCONTRACTOR', projectCode: 'SGC-003', phone: '+91 98765 43267', email: 'bittu.sharma@sitepilot.in', status: 'ON_LEAVE', experienceYears: 4, shift: 'DAY', attendancePercent: 75, lastCheckIn: '6 days ago', supervisor: 'Ramendra Singh', emergencyContact: { name: 'Rita Sharma', phone: '+91 98766 00058', relation: 'Wife' }, skills: W_CARPENTRY.slice(0,3), certifications: [CV_C, MF_C], ppeCompliant: true },
+  { name: 'Lalit Gupta', initials: 'LG', role: 'Senior Painter', trade: 'Painting', type: 'SUBCONTRACTOR', projectCode: 'SGC-001', phone: '+91 98765 43268', email: 'lalit.gupta@sitepilot.in', status: 'ACTIVE', experienceYears: 9, shift: 'DAY', attendancePercent: 86, lastCheckIn: 'Today, 08:05 AM', supervisor: 'Ramesh Singh', emergencyContact: { name: 'Savita Gupta', phone: '+91 98766 00059', relation: 'Wife' }, skills: W_PAINTING, certifications: [CV_C, FA_C, MF_C], ppeCompliant: true },
+  { name: 'Prakash Yadav', initials: 'PrY', role: 'Painter Helper', trade: 'Painting', type: 'SUBCONTRACTOR', projectCode: 'SGC-004', phone: '+91 98765 43269', email: 'prakash.yadav@sitepilot.in', status: 'ACTIVE', experienceYears: 5, shift: 'DAY', attendancePercent: 81, lastCheckIn: 'Today, 08:12 AM', supervisor: 'Lalit Gupta', emergencyContact: { name: 'Sarita Yadav', phone: '+91 98766 00060', relation: 'Wife' }, skills: W_PAINTING, certifications: [CV_C, MF_C], ppeCompliant: true },
 ];
 
 /** A calendar day (UTC midnight, as @db.Date stores it) the given number of days from today. */
@@ -503,21 +508,21 @@ async function seedAttendance(orgId: string) {
 
 // projectCode -> DailyReport[] (projects resolved by code at seed time)
 const DAILY_REPORTS: Record<string, DailyReportSeedEntry[]> = {
-  'GRV-001': [
+  'SGC-001': [
     { dayOffset: 1, weather: 'Clear, 31°C', overallProgress: 52, workCompleted: 'Floor 4 slab pour completed (240 m³). Column reinforcement for Floor 5 tied and inspected.', remarks: 'Concrete cube samples collected for 7-day and 28-day testing. No safety incidents.', labourCount: 148, status: 'SUBMITTED', aiSummary: 'Strong day: Floor 4 slab pour completed on schedule with full labour attendance and zero safety incidents.', labourDetails: { skilled: 64, unskilled: 78, supervisors: 6 }, materialsConsumed: [{ material: 'RMC M30', quantity: 240, unit: 'm³' }, { material: 'TMT Steel Fe550', quantity: 12.5, unit: 'MT' }], equipmentUsed: [{ name: 'Tower Crane', hours: 9 }, { name: 'Concrete Pump', hours: 6 }], issues: [] },
     { dayOffset: 2, weather: 'Partly cloudy, 29°C', overallProgress: 51, workCompleted: 'Floor 4 shuttering strike-off. MEP sleeve placement for Floor 5 in progress.', remarks: 'Curtain wall aluminium delivery delayed by supplier - 10-day impact flagged to PMC.', labourCount: 142, status: 'SUBMITTED', aiSummary: 'Steady progress on structural works, but a supplier delay on curtain wall sections may affect the façade timeline.', labourDetails: { skilled: 60, unskilled: 76, supervisors: 6 }, materialsConsumed: [{ material: 'Plywood Shuttering', quantity: 85, unit: 'sheets' }], equipmentUsed: [{ name: 'Tower Crane', hours: 8 }, { name: 'Passenger Hoist', hours: 7 }], issues: [{ severity: 'medium', description: 'Curtain wall aluminium sections delayed by supplier' }] },
     { dayOffset: 4, weather: 'Clear, 32°C', overallProgress: 50, workCompleted: 'Basement waterproofing membrane laid across 620 m². Floor 3 blockwork 80% complete.', remarks: 'Monthly safety audit conducted - 0 critical findings, 3 minor observations closed on site.', labourCount: 151, status: 'SUBMITTED', aiSummary: 'Waterproofing and blockwork advanced well; safety audit passed with only minor, already-closed observations.', labourDetails: { skilled: 66, unskilled: 79, supervisors: 6 }, materialsConsumed: [{ material: 'APP Membrane', quantity: 640, unit: 'm²' }, { material: 'AAC Blocks', quantity: 1200, unit: 'nos' }], equipmentUsed: [{ name: 'Tower Crane', hours: 9 }, { name: 'Mortar Mixer', hours: 5 }], issues: [] },
   ],
-  'GRV-002': [
+  'SGC-002': [
     { dayOffset: 1, weather: 'Overcast, 28°C', overallProgress: 34, workCompleted: 'Storm drain lining Ch. 14+000 to 16+000 completed. De-silting at Sector 4-A ongoing.', remarks: 'BESCOM HT cable conflict at Ch. 1+240 - coordination meeting scheduled for tomorrow.', labourCount: 62, status: 'SUBMITTED', aiSummary: 'Drainage lining progressing on the 14–16 km reach; an underground BESCOM cable conflict needs resolution before excavation continues.', labourDetails: { skilled: 24, unskilled: 34, supervisors: 4 }, materialsConsumed: [{ material: 'Precast RCC Segments', quantity: 48, unit: 'nos' }], equipmentUsed: [{ name: 'Excavator', hours: 8 }, { name: 'Tipper Truck', hours: 10 }], issues: [{ severity: 'high', description: 'BESCOM HT cable found at Ch. 1+240' }] },
     { dayOffset: 3, weather: 'Light rain, 26°C', overallProgress: 33, workCompleted: 'Manhole upgrades at 4 locations. Smart flow sensor mounting brackets installed.', remarks: 'Work paused for 2 hours due to intermittent rain. No damage to open trenches.', labourCount: 58, status: 'SUBMITTED', aiSummary: 'Rain caused a short stoppage but sensor and manhole works stayed on track with no trench damage.', labourDetails: { skilled: 22, unskilled: 32, supervisors: 4 }, materialsConsumed: [{ material: 'Precast Manhole Rings', quantity: 12, unit: 'nos' }], equipmentUsed: [{ name: 'Excavator', hours: 6 }, { name: 'Dewatering Pump', hours: 9 }], issues: [{ severity: 'minor', description: 'Rain stoppage - 2 hours lost' }] },
   ],
-  'GRV-003': [
+  'SGC-003': [
     { dayOffset: 1, weather: 'Clear, 30°C', overallProgress: 78, workCompleted: 'Tower C–F Floor 12 slab poured (312 workers on site). STP 72-hour test run completed.', remarks: '750 KLD STP results within KSPCB norms. Concrete cube tests passed.', labourCount: 312, status: 'SUBMITTED', aiSummary: 'Excellent output: Floor 12 slab poured across four towers and the STP passed its commissioning test within regulatory norms.', labourDetails: { skilled: 138, unskilled: 162, supervisors: 12 }, materialsConsumed: [{ material: 'RMC M35', quantity: 410, unit: 'm³' }, { material: 'TMT Steel Fe550', quantity: 22, unit: 'MT' }], equipmentUsed: [{ name: 'Tower Crane', hours: 10 }, { name: 'Boom Placer', hours: 8 }], issues: [] },
     { dayOffset: 2, weather: 'Clear, 31°C', overallProgress: 77, workCompleted: 'Tower A & B - 240 units handed over to client for finishing. Podium landscaping started.', remarks: 'IGBC auditor inspection for Green Homes certification - provisionally passed.', labourCount: 298, status: 'SUBMITTED', aiSummary: 'Major milestone: 240 units handed over and a provisional pass on the IGBC green certification inspection.', labourDetails: { skilled: 130, unskilled: 156, supervisors: 12 }, materialsConsumed: [{ material: 'Vitrified Tiles', quantity: 2400, unit: 'm²' }], equipmentUsed: [{ name: 'Tower Crane', hours: 9 }, { name: 'Passenger Hoist', hours: 8 }], issues: [] },
     { dayOffset: 3, weather: 'Partly cloudy, 29°C', overallProgress: 77, workCompleted: 'Tower E scaffolding erected to Floor 13. Internal road kerb laying in Sector 2.', remarks: 'Tower E scaffold awaiting third-party clearance before Floor 13 pour can proceed.', labourCount: 305, status: 'SUBMITTED', aiSummary: 'Progress continues, though the Floor 13 pour on Tower E is gated on a pending third-party scaffold clearance.', labourDetails: { skilled: 134, unskilled: 159, supervisors: 12 }, materialsConsumed: [{ material: 'Scaffold Pipes', quantity: 180, unit: 'nos' }], equipmentUsed: [{ name: 'Tower Crane', hours: 9 }, { name: 'JCB', hours: 7 }], issues: [{ severity: 'medium', description: 'Tower E scaffold pending third-party clearance' }] },
   ],
-  'GRV-004': [
+  'SGC-004': [
     { dayOffset: 2, weather: 'Clear, 33°C', overallProgress: 22, workCompleted: 'All open excavations backfilled and barricaded per NHAI instruction. Equipment demobilised.', remarks: 'Site closure report submitted. Project on hold pending revised forest clearance from MoEFCC.', labourCount: 0, status: 'SUBMITTED', aiSummary: 'Site fully secured and demobilised under the NHAI stop-work notice; work remains paused until forest clearance is granted.', labourDetails: { skilled: 0, unskilled: 0, supervisors: 2 }, materialsConsumed: [], equipmentUsed: [{ name: 'Excavator', hours: 3 }], issues: [{ severity: 'high', description: 'Stop-work notice - pending forest clearance' }] },
   ],
 };
@@ -597,14 +602,14 @@ type NotificationSeedEntry = {
 
 const NOTIFICATIONS: NotificationSeedEntry[] = [
   { dayOffset: 0, type: 'SUCCESS', title: 'Daily report submitted',        message: 'Floor 4 slab pour completed at Whitefield IT Corridor - Block C. 148 workers on site.',        read: false, entityType: 'project' },
-  { dayOffset: 0, type: 'WARNING', title: 'Material delay flagged',         message: 'Curtain wall aluminium sections delayed by supplier - 10-day impact expected on GRV-001.',       read: false, entityType: 'project' },
+  { dayOffset: 0, type: 'WARNING', title: 'Material delay flagged',         message: 'Curtain wall aluminium sections delayed by supplier - 10-day impact expected on SGC-001.',       read: false, entityType: 'project' },
   { dayOffset: 1, type: 'SUCCESS', title: 'Purchase order approved',        message: 'PO-2024-089 approved - Structural steel 85MT from Tata Steel @ ₹68,000/MT.',                    read: false, entityType: 'purchase_order' },
   { dayOffset: 1, type: 'ERROR',   title: 'Certification expired',          message: 'Narendra Kumar’s Safety Induction Certificate expired 37 days ago - PPE non-compliance flagged.', read: false, entityType: 'worker' },
   { dayOffset: 2, type: 'INFO',    title: 'Handover certificate issued',    message: 'Tower A & B - 240 units handed over to Brigade Group for finishing works.',                      read: true,  entityType: 'project' },
-  { dayOffset: 2, type: 'WARNING', title: 'Scaffold clearance required',    message: 'Tower E scaffolding requires third-party clearance before the Floor 13 pour on GRV-003.',        read: false, entityType: 'project' },
+  { dayOffset: 2, type: 'WARNING', title: 'Scaffold clearance required',    message: 'Tower E scaffolding requires third-party clearance before the Floor 13 pour on SGC-003.',        read: false, entityType: 'project' },
   { dayOffset: 3, type: 'SUCCESS', title: 'STP commissioning complete',     message: '750 KLD STP commissioned and test-run for 72 hours - results within KSPCB norms.',               read: true,  entityType: 'project' },
-  { dayOffset: 4, type: 'ERROR',   title: 'Project placed on hold',         message: 'NHAI issued a stop-work notice on GRV-004 pending revised forest clearance from MoEFCC.',         read: true,  entityType: 'project' },
-  { dayOffset: 5, type: 'INFO',    title: 'Safety audit completed',         message: 'Monthly safety audit at GRV-001: 0 critical findings, 3 minor observations raised and closed.',  read: true,  entityType: 'project' },
+  { dayOffset: 4, type: 'ERROR',   title: 'Project placed on hold',         message: 'NHAI issued a stop-work notice on SGC-004 pending revised forest clearance from MoEFCC.',         read: true,  entityType: 'project' },
+  { dayOffset: 5, type: 'INFO',    title: 'Safety audit completed',         message: 'Monthly safety audit at SGC-001: 0 critical findings, 3 minor observations raised and closed.',  read: true,  entityType: 'project' },
 ];
 
 async function seedNotifications(orgId: string) {
@@ -687,11 +692,11 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 18, reserved: 12, incoming: 40, minStock: 25, maxStock: 200,
     warehouse: 'Central Store', category: 'Steel & Rebar', supplier: 'Tata Steel',
     specifications: { Grade: 'Fe500D', Diameter: '16mm', Standard: 'IS 1786:2008', Length: '12m' },
-    projects: [{ code: 'GRV-001', allocated: 85, consumed: 47 }, { code: 'GRV-003', allocated: 120, consumed: 92 }],
+    projects: [{ code: 'SGC-001', allocated: 85, consumed: 47 }, { code: 'SGC-003', allocated: 120, consumed: 92 }],
     movements: [
       { type: 'INBOUND', quantity: 50, reference: 'PO-STL-0089', note: 'Received from Tata Steel', dayOffset: 30 },
-      { type: 'CONSUMPTION', quantity: 22, projectCode: 'GRV-001', note: 'Floor 4 slab reinforcement', dayOffset: 5 },
-      { type: 'OUTBOUND', quantity: 10, projectCode: 'GRV-003', note: 'Issued to Tower C', dayOffset: 1 },
+      { type: 'CONSUMPTION', quantity: 22, projectCode: 'SGC-001', note: 'Floor 4 slab reinforcement', dayOffset: 5 },
+      { type: 'OUTBOUND', quantity: 10, projectCode: 'SGC-003', note: 'Issued to Tower C', dayOffset: 1 },
     ],
   },
   {
@@ -699,11 +704,11 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 4200, reserved: 800, incoming: 2000, minStock: 1500, maxStock: 8000,
     warehouse: 'Central Store', category: 'Cement & Concrete', supplier: 'UltraTech Cement',
     specifications: { Grade: '53', Type: 'OPC', Standard: 'IS 12269', Weight: '50kg/bag' },
-    projects: [{ code: 'GRV-001', allocated: 3000, consumed: 1850 }, { code: 'GRV-002', allocated: 1200, consumed: 640 }],
+    projects: [{ code: 'SGC-001', allocated: 3000, consumed: 1850 }, { code: 'SGC-002', allocated: 1200, consumed: 640 }],
     movements: [
       { type: 'INBOUND', quantity: 5000, reference: 'PO-CEM-0142', dayOffset: 20 },
-      { type: 'CONSUMPTION', quantity: 1500, projectCode: 'GRV-001', note: 'Column casting', dayOffset: 3 },
-      { type: 'CONSUMPTION', quantity: 300, projectCode: 'GRV-002', note: 'Drain lining', dayOffset: 0 },
+      { type: 'CONSUMPTION', quantity: 1500, projectCode: 'SGC-001', note: 'Column casting', dayOffset: 3 },
+      { type: 'CONSUMPTION', quantity: 300, projectCode: 'SGC-002', note: 'Drain lining', dayOffset: 0 },
     ],
   },
   {
@@ -711,10 +716,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 900, reserved: 200, incoming: 0, minStock: 1000, maxStock: 6000,
     warehouse: 'Site Store - Whitefield', category: 'Aggregates', supplier: 'Bengaluru Aggregates',
     specifications: { Type: 'River Sand', Zone: 'Zone II', Standard: 'IS 383' },
-    projects: [{ code: 'GRV-001', allocated: 2000, consumed: 1400 }],
+    projects: [{ code: 'SGC-001', allocated: 2000, consumed: 1400 }],
     movements: [
       { type: 'INBOUND', quantity: 2500, reference: 'PO-AGG-0051', dayOffset: 18 },
-      { type: 'CONSUMPTION', quantity: 600, projectCode: 'GRV-001', note: 'Plastering works', dayOffset: 2 },
+      { type: 'CONSUMPTION', quantity: 600, projectCode: 'SGC-001', note: 'Plastering works', dayOffset: 2 },
     ],
   },
   {
@@ -722,10 +727,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 320, reserved: 260, incoming: 80, minStock: 100, maxStock: 800,
     warehouse: 'Site Store - Sarjapur', category: 'Cement & Concrete', supplier: 'Bhagwati RMC',
     specifications: { Grade: 'M20', Slump: '100-125mm', Standard: 'IS 456' },
-    projects: [{ code: 'GRV-003', allocated: 500, consumed: 410 }],
+    projects: [{ code: 'SGC-003', allocated: 500, consumed: 410 }],
     movements: [
       { type: 'INBOUND', quantity: 400, reference: 'PO-RMC-0210', dayOffset: 12 },
-      { type: 'CONSUMPTION', quantity: 140, projectCode: 'GRV-003', note: 'Tower C floor 12 slab', dayOffset: 1 },
+      { type: 'CONSUMPTION', quantity: 140, projectCode: 'SGC-003', note: 'Tower C floor 12 slab', dayOffset: 1 },
       { type: 'ADJUSTMENT', quantity: -6, note: 'Wastage reconciliation', dayOffset: 4 },
     ],
   },
@@ -734,10 +739,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 62000, reserved: 5000, incoming: 0, minStock: 8000, maxStock: 40000,
     warehouse: 'Central Store', category: 'Masonry', supplier: 'Xtratech Blocks',
     specifications: { Size: '600x200x150mm', Density: '551-650 kg/m3', Standard: 'IS 2185 Part 3' },
-    projects: [{ code: 'GRV-003', allocated: 40000, consumed: 21000 }],
+    projects: [{ code: 'SGC-003', allocated: 40000, consumed: 21000 }],
     movements: [
       { type: 'INBOUND', quantity: 70000, reference: 'PO-AAC-0033', note: 'Bulk order - overstocked', dayOffset: 22 },
-      { type: 'CONSUMPTION', quantity: 8000, projectCode: 'GRV-003', note: 'Internal walls', dayOffset: 6 },
+      { type: 'CONSUMPTION', quantity: 8000, projectCode: 'SGC-003', note: 'Internal walls', dayOffset: 6 },
     ],
   },
   {
@@ -745,10 +750,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 150000, reserved: 20000, incoming: 0, minStock: 30000, maxStock: 250000,
     warehouse: 'Site Store - Whitefield', category: 'Masonry', supplier: 'Xtratech Blocks',
     specifications: { Size: '230x110x75mm', Strength: '7.5 N/mm2', Standard: 'IS 12894' },
-    projects: [{ code: 'GRV-001', allocated: 90000, consumed: 61000 }],
+    projects: [{ code: 'SGC-001', allocated: 90000, consumed: 61000 }],
     movements: [
       { type: 'INBOUND', quantity: 200000, reference: 'PO-FAB-0077', dayOffset: 25 },
-      { type: 'CONSUMPTION', quantity: 15000, projectCode: 'GRV-001', note: 'Partition walls', dayOffset: 3 },
+      { type: 'CONSUMPTION', quantity: 15000, projectCode: 'SGC-001', note: 'Partition walls', dayOffset: 3 },
     ],
   },
   {
@@ -756,10 +761,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 5200, reserved: 400, incoming: 0, minStock: 1500, maxStock: 5000,
     warehouse: 'Site Store - Whitefield', category: 'Aggregates', supplier: 'Bengaluru Aggregates',
     specifications: { Size: '20mm', Type: 'Crushed Stone', Standard: 'IS 383' },
-    projects: [{ code: 'GRV-002', allocated: 3000, consumed: 1200 }],
+    projects: [{ code: 'SGC-002', allocated: 3000, consumed: 1200 }],
     movements: [
       { type: 'INBOUND', quantity: 6000, reference: 'PO-AGG-0061', note: 'Overstocked - excess order', dayOffset: 15 },
-      { type: 'CONSUMPTION', quantity: 800, projectCode: 'GRV-002', dayOffset: 4 },
+      { type: 'CONSUMPTION', quantity: 800, projectCode: 'SGC-002', dayOffset: 4 },
     ],
   },
   {
@@ -767,10 +772,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 480, reserved: 60, incoming: 200, minStock: 150, maxStock: 1200,
     warehouse: 'Central Store', category: 'Wood', supplier: 'Century Plyboards',
     specifications: { Thickness: '18mm', Size: '8x4 ft', Type: 'Film Faced Shuttering' },
-    projects: [{ code: 'GRV-001', allocated: 400, consumed: 260 }, { code: 'GRV-003', allocated: 300, consumed: 180 }],
+    projects: [{ code: 'SGC-001', allocated: 400, consumed: 260 }, { code: 'SGC-003', allocated: 300, consumed: 180 }],
     movements: [
       { type: 'INBOUND', quantity: 600, reference: 'PO-WD-0044', dayOffset: 28 },
-      { type: 'CONSUMPTION', quantity: 120, projectCode: 'GRV-001', note: 'Slab shuttering', dayOffset: 2 },
+      { type: 'CONSUMPTION', quantity: 120, projectCode: 'SGC-001', note: 'Slab shuttering', dayOffset: 2 },
     ],
   },
   {
@@ -778,10 +783,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 8000, reserved: 1500, incoming: 5000, minStock: 3000, maxStock: 20000,
     warehouse: 'Central Store', category: 'Electrical', supplier: 'Polycab Wires',
     specifications: { Size: '4 sq.mm', Type: 'FR PVC', Cores: 'Single', Standard: 'IS 694' },
-    projects: [{ code: 'GRV-001', allocated: 6000, consumed: 3200 }],
+    projects: [{ code: 'SGC-001', allocated: 6000, consumed: 3200 }],
     movements: [
       { type: 'INBOUND', quantity: 10000, reference: 'PO-ELE-0091', dayOffset: 16 },
-      { type: 'CONSUMPTION', quantity: 1800, projectCode: 'GRV-001', note: 'Floors 11-13 conduit wiring', dayOffset: 2 },
+      { type: 'CONSUMPTION', quantity: 1800, projectCode: 'SGC-001', note: 'Floors 11-13 conduit wiring', dayOffset: 2 },
     ],
   },
   {
@@ -789,10 +794,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 260, reserved: 40, incoming: 0, minStock: 300, maxStock: 2000,
     warehouse: 'Site Store - Sarjapur', category: 'Plumbing', supplier: 'Supreme Pipes',
     specifications: { Diameter: '110mm', Class: '4 kg/cm2', Type: 'SWR', Standard: 'IS 13592' },
-    projects: [{ code: 'GRV-003', allocated: 600, consumed: 340 }],
+    projects: [{ code: 'SGC-003', allocated: 600, consumed: 340 }],
     movements: [
       { type: 'INBOUND', quantity: 800, reference: 'PO-PLB-0022', dayOffset: 21 },
-      { type: 'CONSUMPTION', quantity: 220, projectCode: 'GRV-003', note: 'Drainage stack', dayOffset: 5 },
+      { type: 'CONSUMPTION', quantity: 220, projectCode: 'SGC-003', note: 'Drainage stack', dayOffset: 5 },
     ],
   },
   {
@@ -800,10 +805,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 1400, reserved: 200, incoming: 300, minStock: 400, maxStock: 5000,
     warehouse: 'Central Store', category: 'Finishes', supplier: 'Kajaria Ceramics',
     specifications: { Size: '600x600mm', Finish: 'Glazed Vitrified', Coverage: '4 sqm/box' },
-    projects: [{ code: 'GRV-003', allocated: 1200, consumed: 700 }],
+    projects: [{ code: 'SGC-003', allocated: 1200, consumed: 700 }],
     movements: [
       { type: 'INBOUND', quantity: 2000, reference: 'PO-FIN-0130', dayOffset: 19 },
-      { type: 'CONSUMPTION', quantity: 300, projectCode: 'GRV-003', note: 'Tower A flooring', dayOffset: 6 },
+      { type: 'CONSUMPTION', quantity: 300, projectCode: 'SGC-003', note: 'Tower A flooring', dayOffset: 6 },
     ],
   },
   {
@@ -811,10 +816,10 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 0, reserved: 0, incoming: 400, minStock: 200, maxStock: 3000,
     warehouse: 'Central Store', category: 'Finishes', supplier: 'Asian Paints',
     specifications: { Type: 'Acrylic Emulsion', Finish: 'Matt', Coverage: '140 sqft/ltr' },
-    projects: [{ code: 'GRV-001', allocated: 800, consumed: 800 }],
+    projects: [{ code: 'SGC-001', allocated: 800, consumed: 800 }],
     movements: [
       { type: 'INBOUND', quantity: 800, reference: 'PO-FIN-0101', dayOffset: 40 },
-      { type: 'CONSUMPTION', quantity: 800, projectCode: 'GRV-001', note: 'Fully consumed - reorder raised', dayOffset: 4 },
+      { type: 'CONSUMPTION', quantity: 800, projectCode: 'SGC-001', note: 'Fully consumed - reorder raised', dayOffset: 4 },
     ],
   },
   {
@@ -822,11 +827,11 @@ const MATERIALS: MaterialSeedEntry[] = [
     quantity: 180, reserved: 120, incoming: 0, minStock: 250, maxStock: 1500,
     warehouse: 'Site Store - Whitefield', category: 'Waterproofing', supplier: 'Pidilite (Dr. Fixit)',
     specifications: { Type: '2K Acrylic', Application: 'Terrace & Wet Areas', Coverage: '1.5 kg/sqm' },
-    projects: [{ code: 'GRV-001', allocated: 400, consumed: 220 }],
+    projects: [{ code: 'SGC-001', allocated: 400, consumed: 220 }],
     movements: [
       { type: 'INBOUND', quantity: 500, reference: 'PO-WP-0018', dayOffset: 24 },
-      { type: 'CONSUMPTION', quantity: 200, projectCode: 'GRV-001', note: 'Terrace waterproofing', dayOffset: 3 },
-      { type: 'OUTBOUND', quantity: 120, projectCode: 'GRV-001', note: 'Reserved for wet-area works', dayOffset: 1 },
+      { type: 'CONSUMPTION', quantity: 200, projectCode: 'SGC-001', note: 'Terrace waterproofing', dayOffset: 3 },
+      { type: 'OUTBOUND', quantity: 120, projectCode: 'SGC-001', note: 'Reserved for wet-area works', dayOffset: 1 },
     ],
   },
 ];
@@ -902,13 +907,13 @@ async function seedMaterials(orgId: string) {
 // ─── Procurement Seed Data ──────────────────────────────────────────────────
 // Day offsets are relative to today: negative is in the past, positive in the future.
 
-const PROCUREMENT_REQUESTER_EMAIL = 'divya.n@grovyn.com';
-const PROCUREMENT_APPROVER_EMAIL = 'suresh.b@grovyn.com';
+const PROCUREMENT_REQUESTER_EMAIL = 'divya.n@shreeganesh.example';
+const PROCUREMENT_APPROVER_EMAIL = 'suresh.b@shreeganesh.example';
 
 const SITE_ADDRESSES: Record<string, string> = {
-  'GRV-001': 'Whitefield IT Corridor Site, Block C Stores, Bengaluru 560066',
-  'GRV-002': 'BBMP Zone 4 Yard, Indiranagar, Bengaluru 560038',
-  'GRV-003': 'Sarjapur Smart Township, Central Stores, Bengaluru 562125',
+  'SGC-001': 'Whitefield IT Corridor Site, Block C Stores, Bengaluru 560066',
+  'SGC-002': 'BBMP Zone 4 Yard, Indiranagar, Bengaluru 560038',
+  'SGC-003': 'Sarjapur Smart Township, Central Stores, Bengaluru 562125',
 };
 
 type VendorSeed = {
@@ -919,12 +924,12 @@ type VendorSeed = {
 };
 
 const VENDORS: VendorSeed[] = [
-  { name: 'Tata Steel Ltd', code: 'VN-STL-01', categories: ['Steel', 'Equipment'], status: 'ACTIVE', rating: 4.7, performanceScore: 92, deliveryAccuracy: 96, qualityRating: 4.8, responseTimeHours: 6, contactPerson: 'Anil Bhaskar', phone: '+91 98450 11001', email: 'anil.bhaskar@tatasteel.com', gstNumber: '29AAACT2803M1ZK', paymentTerms: 'Net 45', city: 'Bengaluru', state: 'Karnataka', aiRecommendation: 'Preferred for structural steel — consistently on-time with premium quality.' },
+  { name: 'Tata Steel Ltd', code: 'VN-STL-01', categories: ['Steel', 'Equipment'], status: 'ACTIVE', rating: 4.7, performanceScore: 92, deliveryAccuracy: 96, qualityRating: 4.8, responseTimeHours: 6, contactPerson: 'Anil Bhaskar', phone: '+91 98450 11001', email: 'anil.bhaskar@tatasteel.com', gstNumber: '29AAACT2803M1ZK', paymentTerms: 'Net 45', city: 'Bengaluru', state: 'Karnataka', aiRecommendation: 'Preferred for structural steel - consistently on-time with premium quality.' },
   { name: 'UltraTech Cement', code: 'VN-CON-02', categories: ['Concrete'], status: 'ACTIVE', rating: 4.5, performanceScore: 88, deliveryAccuracy: 93, qualityRating: 4.6, responseTimeHours: 8, contactPerson: 'Reena Kapoor', phone: '+91 98450 11002', email: 'reena.k@ultratech.com', gstNumber: '27AAACL6442L1ZM', paymentTerms: 'Net 30', city: 'Mumbai', state: 'Maharashtra', aiRecommendation: 'Reliable RMC supplier; negotiate bulk pricing for Q3 pours.' },
   { name: 'Havells India', code: 'VN-ELE-03', categories: ['Electrical'], status: 'ACTIVE', rating: 4.3, performanceScore: 84, deliveryAccuracy: 91, qualityRating: 4.4, responseTimeHours: 10, contactPerson: 'Karthik Iyer', phone: '+91 98450 11003', email: 'karthik.iyer@havells.com', gstNumber: '06AAACH0553P1Z8', paymentTerms: 'Net 30', city: 'Chennai', state: 'Tamil Nadu', aiRecommendation: 'Good for switchgear; watch lead times during festive season.' },
   { name: 'Blue Star Ltd', code: 'VN-HVAC-04', categories: ['HVAC', 'Mechanical'], status: 'ACTIVE', rating: 4.1, performanceScore: 79, deliveryAccuracy: 88, qualityRating: 4.2, responseTimeHours: 14, contactPerson: 'Deepa Menon', phone: '+91 98450 11004', email: 'deepa.menon@bluestar.com', gstNumber: '27AAACB1234F1Z5', paymentTerms: 'Net 60', city: 'Pune', state: 'Maharashtra', aiRecommendation: 'Competitive on VRF systems; obtain firm delivery commitment before ordering.' },
   { name: 'Asian Paints', code: 'VN-PNT-05', categories: ['Paint', 'Tiles'], status: 'ACTIVE', rating: 4.6, performanceScore: 90, deliveryAccuracy: 95, qualityRating: 4.7, responseTimeHours: 5, contactPerson: 'Sanjay Rao', phone: '+91 98450 11005', email: 'sanjay.rao@asianpaints.com', gstNumber: '27AAACA6666G1ZN', paymentTerms: 'Net 30', city: 'Bengaluru', state: 'Karnataka', aiRecommendation: 'Top-rated finish quality; ideal for premium residential handover works.' },
-  { name: 'Kirloskar Equipments', code: 'VN-EQP-06', categories: ['Equipment', 'Mechanical'], status: 'INACTIVE', rating: 3.4, performanceScore: 61, deliveryAccuracy: 74, qualityRating: 3.6, responseTimeHours: 22, contactPerson: 'Mahesh Kulkarni', phone: '+91 98450 11006', email: 'mahesh.k@kirloskar.com', gstNumber: '27AAACK5000H1ZP', paymentTerms: 'Advance 50%', city: 'Pune', state: 'Maharashtra', aiRecommendation: 'Under review — recent delays; request performance improvement plan before re-engaging.' },
+  { name: 'Kirloskar Equipments', code: 'VN-EQP-06', categories: ['Equipment', 'Mechanical'], status: 'INACTIVE', rating: 3.4, performanceScore: 61, deliveryAccuracy: 74, qualityRating: 3.6, responseTimeHours: 22, contactPerson: 'Mahesh Kulkarni', phone: '+91 98450 11006', email: 'mahesh.k@kirloskar.com', gstNumber: '27AAACK5000H1ZP', paymentTerms: 'Advance 50%', city: 'Pune', state: 'Maharashtra', aiRecommendation: 'Under review - recent delays; request performance improvement plan before re-engaging.' },
   { name: 'Kajaria Ceramics', code: 'VN-TIL-07', categories: ['Tiles'], status: 'ACTIVE', rating: 4.4, performanceScore: 86, deliveryAccuracy: 92, qualityRating: 4.5, responseTimeHours: 9, contactPerson: 'Neha Saxena', phone: '+91 98450 11007', email: 'neha.saxena@kajaria.com', gstNumber: '09AAACK1234M1ZQ', paymentTerms: 'Net 30', city: 'Bengaluru', state: 'Karnataka', aiRecommendation: '' },
   { name: 'JCB India', code: 'VN-EQP-08', categories: ['Equipment'], status: 'ACTIVE', rating: 4.2, performanceScore: 83, deliveryAccuracy: 90, qualityRating: 4.3, responseTimeHours: 12, contactPerson: 'Arvind Pillai', phone: '+91 98450 11008', email: 'arvind.pillai@jcb.com', gstNumber: '06AAACJ2345K1ZT', paymentTerms: 'Net 15', city: 'Bengaluru', state: 'Karnataka', aiRecommendation: '' },
 ];
@@ -941,56 +946,56 @@ type PoSeed = {
 
 /** Listed oldest first so PO and GRN numbers follow the calendar. */
 const PURCHASE_ORDERS: PoSeed[] = [
-  { vendorCode: 'VN-STL-01', projectCode: 'GRV-002', category: 'Steel', priority: 'HIGH', status: 'APPROVED', requestedOn: -150, reviewedOn: -148, expectedOn: -135, notes: 'Reinforcement for drainage culverts, package 1.', items: [
+  { vendorCode: 'VN-STL-01', projectCode: 'SGC-002', category: 'Steel', priority: 'HIGH', status: 'APPROVED', requestedOn: -150, reviewedOn: -148, expectedOn: -135, notes: 'Reinforcement for drainage culverts, package 1.', items: [
     { description: 'TMT Steel Bars Fe500D 12mm', unit: 'MT', quantity: 18, rate: 66500, taxPercent: 18, discountPercent: 2 },
     { description: 'Binding Wire 18 SWG', unit: 'kg', quantity: 450, rate: 78, taxPercent: 18, discountPercent: 0 },
   ], receipts: [{ receivedOn: -136, scheduledOn: -135, quantities: [18, 450], trackingId: 'TRK-STL-7720' }] },
-  { vendorCode: 'VN-CON-02', projectCode: 'GRV-001', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -110, reviewedOn: -109, expectedOn: -100, notes: 'Podium slab pour.', items: [
+  { vendorCode: 'VN-CON-02', projectCode: 'SGC-001', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -110, reviewedOn: -109, expectedOn: -100, notes: 'Podium slab pour.', items: [
     { description: 'Ready Mix Concrete M30', unit: 'cum', quantity: 160, rate: 6100, taxPercent: 18, discountPercent: 3 },
     { description: 'OPC 53 Grade Cement', unit: 'bag', quantity: 600, rate: 410, taxPercent: 28, discountPercent: 0 },
   ], receipts: [{ receivedOn: -98, scheduledOn: -100, quantities: [160, 600] }] },
-  { vendorCode: 'VN-EQP-06', projectCode: 'GRV-002', category: 'Equipment', priority: 'MEDIUM', status: 'APPROVED', requestedOn: -95, reviewedOn: -93, expectedOn: -80, notes: 'Dewatering for manhole chambers.', items: [
+  { vendorCode: 'VN-EQP-06', projectCode: 'SGC-002', category: 'Equipment', priority: 'MEDIUM', status: 'APPROVED', requestedOn: -95, reviewedOn: -93, expectedOn: -80, notes: 'Dewatering for manhole chambers.', items: [
     { description: 'Dewatering Pump 10 HP', unit: 'nos', quantity: 4, rate: 68000, taxPercent: 18, discountPercent: 0 },
     { description: 'Suction Hose 100mm', unit: 'm', quantity: 120, rate: 450, taxPercent: 18, discountPercent: 0 },
   ], receipts: [{ receivedOn: -75, scheduledOn: -80, quantities: [4, 120] }] },
-  { vendorCode: 'VN-ELE-03', projectCode: 'GRV-003', category: 'Electrical', priority: 'MEDIUM', status: 'APPROVED', requestedOn: -75, reviewedOn: -73, expectedOn: -60, notes: 'Tower A & B rising mains.', items: [
+  { vendorCode: 'VN-ELE-03', projectCode: 'SGC-003', category: 'Electrical', priority: 'MEDIUM', status: 'APPROVED', requestedOn: -75, reviewedOn: -73, expectedOn: -60, notes: 'Tower A & B rising mains.', items: [
     { description: 'XLPE Armoured Cable 4C x 70sqmm', unit: 'm', quantity: 650, rate: 540, taxPercent: 18, discountPercent: 4 },
     { description: 'MCB Distribution Board 8-Way', unit: 'nos', quantity: 24, rate: 3400, taxPercent: 18, discountPercent: 0 },
   ], receipts: [{ receivedOn: -60, scheduledOn: -60, quantities: [650, 24] }] },
-  { vendorCode: 'VN-CON-02', projectCode: 'GRV-003', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -50, reviewedOn: -49, expectedOn: -42, notes: 'Tower C raft.', items: [
+  { vendorCode: 'VN-CON-02', projectCode: 'SGC-003', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -50, reviewedOn: -49, expectedOn: -42, notes: 'Tower C raft.', items: [
     { description: 'Ready Mix Concrete M25', unit: 'cum', quantity: 240, rate: 5800, taxPercent: 18, discountPercent: 3 },
   ], receipts: [{ receivedOn: -42, scheduledOn: -42, quantities: [240] }] },
-  { vendorCode: 'VN-STL-01', projectCode: 'GRV-001', category: 'Steel', priority: 'HIGH', status: 'APPROVED', requestedOn: -40, reviewedOn: -38, expectedOn: -20, notes: 'Structural steel for floors 5-6.', items: [
+  { vendorCode: 'VN-STL-01', projectCode: 'SGC-001', category: 'Steel', priority: 'HIGH', status: 'APPROVED', requestedOn: -40, reviewedOn: -38, expectedOn: -20, notes: 'Structural steel for floors 5-6.', items: [
     { description: 'TMT Steel Bars Fe500D 16mm', unit: 'MT', quantity: 45, rate: 68000, taxPercent: 18, discountPercent: 2 },
     { description: 'TMT Steel Bars Fe500D 20mm', unit: 'MT', quantity: 30, rate: 67500, taxPercent: 18, discountPercent: 2 },
     { description: 'MS Structural Angles', unit: 'MT', quantity: 8, rate: 62000, taxPercent: 18, discountPercent: 0 },
   ], receipts: [{ receivedOn: -21, scheduledOn: -20, quantities: [45, 30, 8], trackingId: 'TRK-STL-8891' }] },
-  { vendorCode: 'VN-PNT-05', projectCode: 'GRV-003', category: 'Paint', priority: 'LOW', status: 'APPROVED', requestedOn: -20, reviewedOn: -19, expectedOn: -10, notes: 'Tower A & B interior finishing.', items: [
+  { vendorCode: 'VN-PNT-05', projectCode: 'SGC-003', category: 'Paint', priority: 'LOW', status: 'APPROVED', requestedOn: -20, reviewedOn: -19, expectedOn: -10, notes: 'Tower A & B interior finishing.', items: [
     { description: 'Premium Emulsion Paint (Interior)', unit: 'ltr', quantity: 1200, rate: 285, taxPercent: 18, discountPercent: 8 },
     { description: 'Wall Primer', unit: 'ltr', quantity: 600, rate: 180, taxPercent: 18, discountPercent: 8 },
   ], receipts: [{ receivedOn: -9, scheduledOn: -10, quantities: [1200, 600], trackingId: 'TRK-PNT-2210' }] },
-  { vendorCode: 'VN-STL-01', projectCode: 'GRV-002', category: 'Steel', priority: 'CRITICAL', status: 'APPROVED', requestedOn: -14, reviewedOn: -12, expectedOn: -2, notes: 'Manhole cover frames — urgent, roads reopen next week.', items: [
+  { vendorCode: 'VN-STL-01', projectCode: 'SGC-002', category: 'Steel', priority: 'CRITICAL', status: 'APPROVED', requestedOn: -14, reviewedOn: -12, expectedOn: -2, notes: 'Manhole cover frames - urgent, roads reopen next week.', items: [
     { description: 'Cast Iron Manhole Cover Heavy Duty', unit: 'nos', quantity: 120, rate: 4200, taxPercent: 18, discountPercent: 0 },
     { description: 'MS Grating Panels', unit: 'sqm', quantity: 60, rate: 3800, taxPercent: 18, discountPercent: 0 },
   ], receipts: [{ receivedOn: -3, scheduledOn: -4, quantities: [60, 0] }], openDelivery: { status: 'SCHEDULED', scheduledOn: -1, trackingId: 'TRK-STL-9002' } },
-  { vendorCode: 'VN-HVAC-04', projectCode: 'GRV-003', category: 'HVAC', priority: 'MEDIUM', status: 'CHANGES_REQUESTED', requestedOn: -8, reviewedOn: -6, reviewNote: 'Indoor unit count should be 16 per the revised clubhouse layout. Update the BOQ and resubmit.', expectedOn: 20, notes: 'Clubhouse VRF system.', items: [
+  { vendorCode: 'VN-HVAC-04', projectCode: 'SGC-003', category: 'HVAC', priority: 'MEDIUM', status: 'CHANGES_REQUESTED', requestedOn: -8, reviewedOn: -6, reviewNote: 'Indoor unit count should be 16 per the revised clubhouse layout. Update the BOQ and resubmit.', expectedOn: 20, notes: 'Clubhouse VRF system.', items: [
     { description: 'VRF Outdoor Unit 16HP', unit: 'nos', quantity: 4, rate: 340000, taxPercent: 18, discountPercent: 0 },
     { description: 'VRF Indoor Cassette Unit', unit: 'nos', quantity: 18, rate: 42000, taxPercent: 18, discountPercent: 2 },
     { description: 'Refrigerant Copper Piping Kit', unit: 'set', quantity: 18, rate: 8500, taxPercent: 18, discountPercent: 0 },
   ] },
-  { vendorCode: 'VN-CON-02', projectCode: 'GRV-003', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -6, reviewedOn: -5, expectedOn: 4, notes: 'M30 RMC for Tower C slab.', items: [
+  { vendorCode: 'VN-CON-02', projectCode: 'SGC-003', category: 'Concrete', priority: 'HIGH', status: 'APPROVED', requestedOn: -6, reviewedOn: -5, expectedOn: 4, notes: 'M30 RMC for Tower C slab.', items: [
     { description: 'Ready Mix Concrete M30', unit: 'cum', quantity: 220, rate: 6200, taxPercent: 18, discountPercent: 3 },
     { description: 'Ready Mix Concrete M25', unit: 'cum', quantity: 90, rate: 5800, taxPercent: 18, discountPercent: 3 },
   ], openDelivery: { status: 'IN_TRANSIT', scheduledOn: 2, trackingId: 'TRK-CON-4420' } },
-  { vendorCode: 'VN-ELE-03', projectCode: 'GRV-001', category: 'Electrical', priority: 'MEDIUM', status: 'PENDING', requestedOn: -5, expectedOn: 10, notes: 'Main LT panel and cabling.', items: [
+  { vendorCode: 'VN-ELE-03', projectCode: 'SGC-001', category: 'Electrical', priority: 'MEDIUM', status: 'PENDING', requestedOn: -5, expectedOn: 10, notes: 'Main LT panel and cabling.', items: [
     { description: 'LT Distribution Panel 630A', unit: 'nos', quantity: 2, rate: 185000, taxPercent: 18, discountPercent: 0 },
     { description: 'XLPE Armoured Cable 4C x 95sqmm', unit: 'm', quantity: 800, rate: 620, taxPercent: 18, discountPercent: 5 },
   ] },
-  { vendorCode: 'VN-ELE-03', projectCode: 'GRV-002', category: 'Electrical', priority: 'LOW', status: 'REJECTED', requestedOn: -2, reviewedOn: -1, reviewNote: 'Over budget for this package. Re-quote with an alternative sensor vendor.', expectedOn: 12, notes: 'Flow sensor wiring.', items: [
+  { vendorCode: 'VN-ELE-03', projectCode: 'SGC-002', category: 'Electrical', priority: 'LOW', status: 'REJECTED', requestedOn: -2, reviewedOn: -1, reviewNote: 'Over budget for this package. Re-quote with an alternative sensor vendor.', expectedOn: 12, notes: 'Flow sensor wiring.', items: [
     { description: 'Smart Flow Sensor IP68', unit: 'nos', quantity: 24, rate: 28500, taxPercent: 18, discountPercent: 0 },
     { description: 'Signal Cable Shielded', unit: 'm', quantity: 1500, rate: 95, taxPercent: 18, discountPercent: 0 },
   ] },
-  { vendorCode: 'VN-CON-02', projectCode: 'GRV-001', category: 'Concrete', priority: 'MEDIUM', status: 'PENDING', requestedOn: -1, expectedOn: 6, notes: 'Basement raft pour.', items: [
+  { vendorCode: 'VN-CON-02', projectCode: 'SGC-001', category: 'Concrete', priority: 'MEDIUM', status: 'PENDING', requestedOn: -1, expectedOn: 6, notes: 'Basement raft pour.', items: [
     { description: 'Ready Mix Concrete M35', unit: 'cum', quantity: 180, rate: 6600, taxPercent: 18, discountPercent: 2 },
     { description: 'Waterproofing Admixture', unit: 'ltr', quantity: 400, rate: 220, taxPercent: 18, discountPercent: 0 },
   ] },
@@ -1007,27 +1012,27 @@ type RfqSeed = {
 };
 
 const RFQS: RfqSeed[] = [
-  { projectCode: 'GRV-001', title: 'Curtain Wall Aluminium Glazing', description: 'Unitised double-glazed façade for Block C, levels 1-6.', category: 'Mechanical', priority: 'HIGH', status: 'EVALUATING', issuedOn: -10, closingOn: -1, estimatedValue: 8_500_000,
+  { projectCode: 'SGC-001', title: 'Curtain Wall Aluminium Glazing', description: 'Unitised double-glazed façade for Block C, levels 1-6.', category: 'Mechanical', priority: 'HIGH', status: 'EVALUATING', issuedOn: -10, closingOn: -1, estimatedValue: 8_500_000,
     items: [{ description: 'Double-glazed unitised panel', unit: 'sqm', quantity: 1200 }, { description: 'Aluminium mullion & transom', unit: 'm', quantity: 3200 }],
     invitations: [
       { vendorCode: 'VN-HVAC-04', status: 'QUOTED', respondedOn: -4, leadTimeDays: 45, taxPercent: 18, rates: [4200, 780] },
       { vendorCode: 'VN-STL-01', status: 'QUOTED', respondedOn: -3, leadTimeDays: 60, taxPercent: 18, rates: [4450, 720] },
       { vendorCode: 'VN-ELE-03', status: 'DECLINED', respondedOn: -6 },
     ] },
-  { projectCode: 'GRV-003', title: 'Vitrified Floor Tiles Supply', description: 'Tower A & B apartment flooring.', category: 'Tiles', priority: 'MEDIUM', status: 'AWARDED', issuedOn: -12, closingOn: -4, estimatedValue: 3_200_000,
+  { projectCode: 'SGC-003', title: 'Vitrified Floor Tiles Supply', description: 'Tower A & B apartment flooring.', category: 'Tiles', priority: 'MEDIUM', status: 'AWARDED', issuedOn: -12, closingOn: -4, estimatedValue: 3_200_000,
     items: [{ description: 'Vitrified tiles 800x800', unit: 'sqm', quantity: 4200 }, { description: 'Tile adhesive', unit: 'bag', quantity: 1400 }],
     invitations: [
       { vendorCode: 'VN-TIL-07', status: 'QUOTED', respondedOn: -6, leadTimeDays: 18, taxPercent: 18, rates: [640, 410] },
       { vendorCode: 'VN-PNT-05', status: 'QUOTED', respondedOn: -5, leadTimeDays: 25, taxPercent: 18, rates: [655, 395] },
     ],
     awardTo: 'VN-TIL-07' },
-  { projectCode: 'GRV-002', title: 'De-silting Machinery Rental', description: 'Super-sucker and jetting machines for 30 working days.', category: 'Equipment', priority: 'CRITICAL', status: 'OPEN', issuedOn: -2, closingOn: 5, estimatedValue: 1_800_000,
+  { projectCode: 'SGC-002', title: 'De-silting Machinery Rental', description: 'Super-sucker and jetting machines for 30 working days.', category: 'Equipment', priority: 'CRITICAL', status: 'OPEN', issuedOn: -2, closingOn: 5, estimatedValue: 1_800_000,
     items: [{ description: 'Super-sucker machine rental', unit: 'day', quantity: 30 }, { description: 'Jetting machine rental', unit: 'day', quantity: 30 }],
     invitations: [
       { vendorCode: 'VN-EQP-08', status: 'QUOTED', respondedOn: -1, leadTimeDays: 3, taxPercent: 18, rates: [28000, 16500] },
       { vendorCode: 'VN-STL-01', status: 'INVITED' },
     ] },
-  { projectCode: 'GRV-003', title: 'Rooftop Solar PV — 240 kWp', description: 'Clubhouse and amenity block rooftop plant.', category: 'Electrical', priority: 'HIGH', status: 'OPEN', issuedOn: -4, closingOn: 1, estimatedValue: 7_500_000,
+  { projectCode: 'SGC-003', title: 'Rooftop Solar PV - 240 kWp', description: 'Clubhouse and amenity block rooftop plant.', category: 'Electrical', priority: 'HIGH', status: 'OPEN', issuedOn: -4, closingOn: 1, estimatedValue: 7_500_000,
     items: [{ description: 'Mono PERC module 545Wp', unit: 'nos', quantity: 440 }, { description: 'String inverter 80kW', unit: 'nos', quantity: 3 }],
     invitations: [
       { vendorCode: 'VN-ELE-03', status: 'QUOTED', respondedOn: -1, leadTimeDays: 30, taxPercent: 12, rates: [14500, 210000] },
@@ -1254,7 +1259,7 @@ async function seedInventory(orgId: string) {
     data: { name: 'Central Store', code: 'WH-CEN-01', type: 'CENTRAL', organizationId: orgId }
   });
   // The Whitefield site store serves that project, so goods received on its POs default here.
-  const whitefield = await prisma.project.findFirst({ where: { organizationId: orgId, code: 'GRV-001' }, select: { id: true } });
+  const whitefield = await prisma.project.findFirst({ where: { organizationId: orgId, code: 'SGC-001' }, select: { id: true } });
   const w2 = await prisma.warehouse.create({
     data: { name: 'Site Store - Whitefield', code: 'WH-SIT-01', type: 'SITE_STORE', projectId: whitefield?.id ?? null, organizationId: orgId }
   });
@@ -1292,15 +1297,15 @@ async function seedFinance(orgId: string) {
   const vendors = await prisma.vendor.findMany({ where: { organizationId: orgId }, select: { id: true, name: true } });
   const vendorIdByName: Record<string, string> = Object.fromEntries(vendors.map((v) => [v.name, v.id]));
   // Bills are entered by the finance team so the owner can approve them (maker-checker).
-  const clerk = await prisma.user.findUnique({ where: { email: 'suresh.b@grovyn.com' }, select: { id: true } });
+  const clerk = await prisma.user.findUnique({ where: { email: 'suresh.b@shreeganesh.example' }, select: { id: true } });
 
   // Budget heads use the same names as purchase order and bill categories; committed and spent are derived from those.
   const CATS = ['Steel', 'Concrete', 'Electrical', 'Mechanical', 'Labour', 'Equipment', 'Finishes'];
   const BD: Record<string, number[]> = {
-    'GRV-001': [28e6, 18e6, 12e6, 10e6, 14e6, 6e6, 4e6],
-    'GRV-002': [6e6, 5e6, 4e6, 3e6, 5e6, 3e6, 2e6],
-    'GRV-003': [96e6, 64e6, 42e6, 38e6, 48e6, 18e6, 14e6],
-    'GRV-004': [16e6, 10e6, 8e6, 6e6, 8e6, 4e6, 3e6],
+    'SGC-001': [28e6, 18e6, 12e6, 10e6, 14e6, 6e6, 4e6],
+    'SGC-002': [6e6, 5e6, 4e6, 3e6, 5e6, 3e6, 2e6],
+    'SGC-003': [96e6, 64e6, 42e6, 38e6, 48e6, 18e6, 14e6],
+    'SGC-004': [16e6, 10e6, 8e6, 6e6, 8e6, 4e6, 3e6],
   };
   for (const [code, items] of Object.entries(BD)) {
     const pid = projIdByCode[code]; if (!pid) continue;
@@ -1311,16 +1316,16 @@ async function seedFinance(orgId: string) {
 
   type IS = { n: string; v: string; pc: string; cat: string; amt: number; tax: number; st: 'DRAFT'|'PENDING_APPROVAL'|'APPROVED'|'PAID'; io: number; duo: number; po: number|null; d: string };
   const INV: IS[] = [
-    { n:'INV-001', v:'Tata Steel Ltd', pc:'GRV-001', cat:'Steel', amt:5610000, tax:1009800, st:'PAID', io:30, duo:-15, po:12, d:'TMT Steel 85MT - Floors 3-4' },
-    { n:'INV-002', v:'UltraTech Cement', pc:'GRV-001', cat:'Concrete', amt:1364000, tax:245520, st:'PAID', io:22, duo:-8, po:5, d:'RMC M30 - 220 cum slab pour' },
-    { n:'INV-003', v:'Bhagwati RMC', pc:'GRV-003', cat:'Concrete', amt:2132000, tax:383760, st:'APPROVED', io:8, duo:7, po:null, d:'M35 RMC - Tower C Floor 12' },
-    { n:'INV-004', v:'Havells India', pc:'GRV-001', cat:'Electrical', amt:866000, tax:155880, st:'PENDING_APPROVAL', io:5, duo:25, po:null, d:'LT Panel + XLPE Cable' },
-    { n:'INV-005', v:'Tata Steel Ltd', pc:'GRV-002', cat:'Steel', amt:732000, tax:131760, st:'APPROVED', io:45, duo:-15, po:null, d:'Manhole covers and gratings' },
-    { n:'INV-006', v:'Asian Paints', pc:'GRV-003', cat:'Paint', amt:450000, tax:81000, st:'PAID', io:12, duo:-2, po:3, d:'Premium emulsion + primer' },
-    { n:'INV-007', v:'Blue Star Ltd', pc:'GRV-003', cat:'HVAC', amt:2116000, tax:380880, st:'DRAFT', io:2, duo:30, po:null, d:'VRF system clubhouse' },
-    { n:'INV-008', v:'Polycab Wires', pc:'GRV-001', cat:'Electrical', amt:620000, tax:111600, st:'APPROVED', io:6, duo:14, po:null, d:'Electrical cabling Floors 11-13' },
-    { n:'INV-009', v:'Supreme Pipes', pc:'GRV-003', cat:'Plumbing', amt:340000, tax:61200, st:'PENDING_APPROVAL', io:4, duo:20, po:null, d:'PVC drainage stack' },
-    { n:'INV-010', v:'Kajaria Ceramics', pc:'GRV-003', cat:'Finishes', amt:864000, tax:155520, st:'PAID', io:18, duo:-4, po:8, d:'Vitrified tiles Tower A' },
+    { n:'INV-001', v:'Tata Steel Ltd', pc:'SGC-001', cat:'Steel', amt:5610000, tax:1009800, st:'PAID', io:30, duo:-15, po:12, d:'TMT Steel 85MT - Floors 3-4' },
+    { n:'INV-002', v:'UltraTech Cement', pc:'SGC-001', cat:'Concrete', amt:1364000, tax:245520, st:'PAID', io:22, duo:-8, po:5, d:'RMC M30 - 220 cum slab pour' },
+    { n:'INV-003', v:'Bhagwati RMC', pc:'SGC-003', cat:'Concrete', amt:2132000, tax:383760, st:'APPROVED', io:8, duo:7, po:null, d:'M35 RMC - Tower C Floor 12' },
+    { n:'INV-004', v:'Havells India', pc:'SGC-001', cat:'Electrical', amt:866000, tax:155880, st:'PENDING_APPROVAL', io:5, duo:25, po:null, d:'LT Panel + XLPE Cable' },
+    { n:'INV-005', v:'Tata Steel Ltd', pc:'SGC-002', cat:'Steel', amt:732000, tax:131760, st:'APPROVED', io:45, duo:-15, po:null, d:'Manhole covers and gratings' },
+    { n:'INV-006', v:'Asian Paints', pc:'SGC-003', cat:'Paint', amt:450000, tax:81000, st:'PAID', io:12, duo:-2, po:3, d:'Premium emulsion + primer' },
+    { n:'INV-007', v:'Blue Star Ltd', pc:'SGC-003', cat:'HVAC', amt:2116000, tax:380880, st:'DRAFT', io:2, duo:30, po:null, d:'VRF system clubhouse' },
+    { n:'INV-008', v:'Polycab Wires', pc:'SGC-001', cat:'Electrical', amt:620000, tax:111600, st:'APPROVED', io:6, duo:14, po:null, d:'Electrical cabling Floors 11-13' },
+    { n:'INV-009', v:'Supreme Pipes', pc:'SGC-003', cat:'Plumbing', amt:340000, tax:61200, st:'PENDING_APPROVAL', io:4, duo:20, po:null, d:'PVC drainage stack' },
+    { n:'INV-010', v:'Kajaria Ceramics', pc:'SGC-003', cat:'Finishes', amt:864000, tax:155520, st:'PAID', io:18, duo:-4, po:8, d:'Vitrified tiles Tower A' },
   ];
   const invIds: Record<string, string> = {};
   for (const inv of INV) {
@@ -1330,16 +1335,16 @@ async function seedFinance(orgId: string) {
 
   type PS = { n: string; inv: string|null; v: string; pc: string; cat: string; amt: number; st: 'PENDING'|'APPROVED'|'PAID'|'REJECTED'; m: string; duo: number; po: number|null; ref: string };
   const PAY: PS[] = [
-    { n:'PAY-001', inv:'INV-001', v:'Tata Steel Ltd', pc:'GRV-001', cat:'Steel', amt:6619800, st:'PAID', m:'bank_transfer', duo:-15, po:12, ref:'NEFT/2026/JUL/001' },
-    { n:'PAY-002', inv:'INV-002', v:'UltraTech Cement', pc:'GRV-001', cat:'Concrete', amt:1609520, st:'PAID', m:'bank_transfer', duo:-8, po:5, ref:'NEFT/2026/JUL/002' },
-    { n:'PAY-003', inv:'INV-003', v:'Bhagwati RMC', pc:'GRV-003', cat:'Concrete', amt:2515760, st:'APPROVED', m:'bank_transfer', duo:7, po:null, ref:'' },
-    { n:'PAY-004', inv:'INV-005', v:'Tata Steel Ltd', pc:'GRV-002', cat:'Steel', amt:863760, st:'PENDING', m:'bank_transfer', duo:-15, po:null, ref:'' },
-    { n:'PAY-005', inv:'INV-006', v:'Asian Paints', pc:'GRV-003', cat:'Paint', amt:531000, st:'PAID', m:'cheque', duo:-2, po:3, ref:'CHQ-440125' },
-    { n:'PAY-006', inv:'INV-008', v:'Polycab Wires', pc:'GRV-001', cat:'Electrical', amt:731600, st:'PENDING', m:'bank_transfer', duo:14, po:null, ref:'' },
-    { n:'PAY-007', inv:'INV-010', v:'Kajaria Ceramics', pc:'GRV-003', cat:'Finishes', amt:1019520, st:'PAID', m:'bank_transfer', duo:-4, po:8, ref:'NEFT/2026/JUN/018' },
-    { n:'PAY-008', inv:null, v:'Labour Contractor', pc:'GRV-001', cat:'Labour', amt:2400000, st:'PAID', m:'bank_transfer', duo:-5, po:2, ref:'NEFT/2026/JUL/005' },
-    { n:'PAY-009', inv:null, v:'Labour Contractor', pc:'GRV-003', cat:'Labour', amt:4800000, st:'PAID', m:'bank_transfer', duo:-5, po:2, ref:'NEFT/2026/JUL/006' },
-    { n:'PAY-010', inv:null, v:'Equipment Rental Co', pc:'GRV-002', cat:'Equipment Hire', amt:850000, st:'APPROVED', m:'bank_transfer', duo:10, po:null, ref:'' },
+    { n:'PAY-001', inv:'INV-001', v:'Tata Steel Ltd', pc:'SGC-001', cat:'Steel', amt:6619800, st:'PAID', m:'bank_transfer', duo:-15, po:12, ref:'NEFT/2026/JUL/001' },
+    { n:'PAY-002', inv:'INV-002', v:'UltraTech Cement', pc:'SGC-001', cat:'Concrete', amt:1609520, st:'PAID', m:'bank_transfer', duo:-8, po:5, ref:'NEFT/2026/JUL/002' },
+    { n:'PAY-003', inv:'INV-003', v:'Bhagwati RMC', pc:'SGC-003', cat:'Concrete', amt:2515760, st:'APPROVED', m:'bank_transfer', duo:7, po:null, ref:'' },
+    { n:'PAY-004', inv:'INV-005', v:'Tata Steel Ltd', pc:'SGC-002', cat:'Steel', amt:863760, st:'PENDING', m:'bank_transfer', duo:-15, po:null, ref:'' },
+    { n:'PAY-005', inv:'INV-006', v:'Asian Paints', pc:'SGC-003', cat:'Paint', amt:531000, st:'PAID', m:'cheque', duo:-2, po:3, ref:'CHQ-440125' },
+    { n:'PAY-006', inv:'INV-008', v:'Polycab Wires', pc:'SGC-001', cat:'Electrical', amt:731600, st:'PENDING', m:'bank_transfer', duo:14, po:null, ref:'' },
+    { n:'PAY-007', inv:'INV-010', v:'Kajaria Ceramics', pc:'SGC-003', cat:'Finishes', amt:1019520, st:'PAID', m:'bank_transfer', duo:-4, po:8, ref:'NEFT/2026/JUN/018' },
+    { n:'PAY-008', inv:null, v:'Labour Contractor', pc:'SGC-001', cat:'Labour', amt:2400000, st:'PAID', m:'bank_transfer', duo:-5, po:2, ref:'NEFT/2026/JUL/005' },
+    { n:'PAY-009', inv:null, v:'Labour Contractor', pc:'SGC-003', cat:'Labour', amt:4800000, st:'PAID', m:'bank_transfer', duo:-5, po:2, ref:'NEFT/2026/JUL/006' },
+    { n:'PAY-010', inv:null, v:'Equipment Rental Co', pc:'SGC-002', cat:'Equipment Hire', amt:850000, st:'APPROVED', m:'bank_transfer', duo:10, po:null, ref:'' },
   ];
   for (const p of PAY) {
     await prisma.payment.create({ data: { paymentNumber: p.n, invoiceId: p.inv ? invIds[p.inv]??null : null, vendorName: p.v, vendorId: vendorIdByName[p.v] ?? null, requestedById: clerk?.id ?? null, projectId: projIdByCode[p.pc]??null, organizationId: orgId, category: p.cat, amount: p.amt, status: p.st, method: p.m, reference: p.ref, dueDate: subDays(new Date(), p.duo), paidDate: p.po!=null ? subDays(new Date(), p.po) : null } });
@@ -1413,6 +1418,8 @@ async function seedPurchaseOrderBills(orgId: string, clerkId: string | null): Pr
 }
 
 async function main() {
+  await ensureDemoAccount(prisma);
+
   const orgs = await prisma.userOrganization.findMany({
     where: { role: 'OWNER' },
     include: { organization: true, user: true },
@@ -1430,6 +1437,10 @@ async function main() {
     await seedInventory(membership.organization.id);
     await seedFinance(membership.organization.id);
     await seedReports(membership.organization.id);
+    await seedBilling(prisma, membership.organization.id);
+    await seedVariations(prisma, membership.organization.id);
+    await seedEscalation(prisma, membership.organization.id);
+    await seedReconciliation(prisma, membership.organization.id);
     console.log(`  ✓ Done`);
   }
 }

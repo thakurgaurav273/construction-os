@@ -55,7 +55,7 @@ export function RaBillsList({ onBrowseContracts }: { onBrowseContracts: () => vo
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{bill.code}{bill.isOpeningBalance ? ' (opening balance)' : ''} · {bill.contract.title}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {bill.contract.code} · {bill.partyName ?? '—'} · {bill.project.name} · {formatPeriod(bill.periodFrom, bill.periodTo)}
+                    {bill.contract.code} · {bill.partyName ?? '-'} · {bill.project.name} · {formatPeriod(bill.periodFrom, bill.periodTo)}
                   </p>
                 </div>
                 <DirectionBadge direction={bill.contract.direction} />

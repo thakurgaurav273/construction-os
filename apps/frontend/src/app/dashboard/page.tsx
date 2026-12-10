@@ -22,8 +22,8 @@ import { PageAction, PageHeader } from '@/components/shared/PageHeader';
 
 function DashboardSkeleton(): React.ReactElement {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Loading dashboard">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-32 rounded-xl" />)}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
@@ -82,7 +82,7 @@ export default function DashboardPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 pt-6 md:p-8">
       {/* The greeting depends on the viewer's clock, which the server can't know. */}
       <PageHeader
         title={<span suppressHydrationWarning>{greeting(now.getHours())}, {firstName}.</span>}

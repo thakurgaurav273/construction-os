@@ -4,7 +4,7 @@ import { ReportBuilder, ReportScope, col, inPeriod, projectIds, table } from '..
 
 const MOVEMENT_LABELS: Record<InventoryTransactionType, string> = {
   RECEIVE: 'Received', ISSUE: 'Issued', ADJUSTMENT: 'Adjusted', TRANSFER_IN: 'Transferred in', TRANSFER_OUT: 'Transferred out',
-  CONSUMPTION: 'Consumed', RETURN: 'Returned', DAMAGE: 'Damaged',
+  CONSUMPTION: 'Consumed', RETURN: 'Returned', DAMAGE: 'Damaged', RETURN_TO_SUPPLIER: 'Returned to supplier',
 };
 
 const roundQuantity = (value: number): number => Math.round(value * 1000) / 1000;

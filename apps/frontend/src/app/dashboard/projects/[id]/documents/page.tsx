@@ -91,11 +91,11 @@ export default function DocumentsPage({ params }: { params: { id: string } }) {
   const totalGB = totalBytes / (1024 * 1024 * 1024);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Documents</h2>
-          <p className="text-muted-foreground">Manage and track all project documentation.</p>
+          <p className="text-sm sm:text-base text-muted-foreground">Manage and track all project documentation.</p>
         </div>
         <div className="flex items-center gap-2">
           {isOpen && <Can permission="document.upload">
@@ -108,7 +108,7 @@ export default function DocumentsPage({ params }: { params: { id: string } }) {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-6">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <div className="w-full sm:w-48 shrink-0 space-y-1">
           {['All Documents', 'pdf', 'doc', 'image', 'file'].map((cat) => (
             <button
@@ -237,7 +237,7 @@ export default function DocumentsPage({ params }: { params: { id: string } }) {
         <SheetContent className="sm:max-w-md w-full border-l p-0 flex flex-col">
           {selectedDoc && (
             <>
-              <div className="p-6 border-b flex-shrink-0 bg-muted/10">
+              <div className="p-4 sm:p-6 border-b flex-shrink-0 bg-muted/10">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="h-12 w-12 rounded-xl bg-background border flex items-center justify-center shadow-sm">
                     {getFileIcon(selectedDoc.type)}
@@ -258,7 +258,7 @@ export default function DocumentsPage({ params }: { params: { id: string } }) {
                   </Can>
                 </div>
               </div>
-              <div className="p-6 space-y-4 overflow-y-auto">
+              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto">
                 <h4 className="text-sm font-semibold">Document Details</h4>
                 <div className="space-y-3 text-sm">
                   <div className="grid grid-cols-3 gap-2">
@@ -267,7 +267,7 @@ export default function DocumentsPage({ params }: { params: { id: string } }) {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <span className="text-muted-foreground">Uploaded by</span>
-                    <span className="col-span-2 font-medium">{selectedDoc.uploadedBy?.name ?? '—'}</span>
+                    <span className="col-span-2 font-medium">{selectedDoc.uploadedBy?.name ?? '-'}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <span className="text-muted-foreground">Date</span>

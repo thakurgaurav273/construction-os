@@ -17,7 +17,7 @@ import { useProjectOpenForWork } from '@/hooks/api/use-projects';
 
 /**
  * Authors edit and submit their own reports; anyone else reviews submitted ones.
- * The backend enforces the same rules — these checks only decide which buttons to show.
+ * The backend enforces the same rules - these checks only decide which buttons to show.
  */
 export function ReportReviewActions({ report }: { report: DailyReportDetail }) {
   const currentUserId = useAuthStore((state) => state.user?.id);

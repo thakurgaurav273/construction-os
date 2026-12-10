@@ -1,3 +1,4 @@
+import { PlansService } from '../plans/plans.service';
 import {
   BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException,
 } from '@nestjs/common';
@@ -31,6 +32,7 @@ export class InvitationAcceptanceService {
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
     private readonly tokens: TokenService,
+    private readonly plans: PlansService,
   ) {}
 
   async preview(token: string): Promise<InvitationPreview> {
@@ -69,6 +71,7 @@ export class InvitationAcceptanceService {
         where: { userId_organizationId: { userId: member.id, organizationId: invitation.organizationId } },
       });
       if (alreadyMember) throw new ConflictException('You are already a member of this organization. Sign in instead.');
+      await this.plans.assertCanJoin(invitation.organizationId, tx);
       await tx.userOrganization.create({
         data: { userId: member.id, organizationId: invitation.organizationId, role: invitation.role },
       });

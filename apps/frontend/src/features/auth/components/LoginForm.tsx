@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
+import { PlayCircle } from 'lucide-react';
 
 import { Button, Input } from '@sitepilot/ui';
 import { FormField } from '@/components/shared/FormField';
@@ -13,6 +14,7 @@ import { getApiErrorMessage } from '@/lib/api/errors';
 import { authApi } from '../api/auth.api';
 import { loginSchema, type LoginValues } from '../validation/auth.schema';
 import { PasswordInput } from './PasswordInput';
+import { isDemoLoginEnabled } from '../demo-accounts';
 
 /** Only same-site paths, so a crafted login link can't send people to another site after signing in. */
 function safeRedirect(target: string | null): string {
@@ -80,6 +82,15 @@ export function LoginForm(): React.ReactElement {
       <Button type="submit" className="h-11 w-full text-[0.9375rem]" loading={isSubmitting}>
         {isSubmitting ? 'Signing in…' : 'Sign in'}
       </Button>
+
+      {isDemoLoginEnabled() && (
+        <Button asChild variant="outline" className="h-11 w-full text-[0.9375rem]">
+          <Link href="/demo">
+            <PlayCircle aria-hidden="true" />
+            Explore the demo workspace
+          </Link>
+        </Button>
+      )}
 
       <p className="pt-2 text-center text-sm text-muted-foreground">
         New to SitePilot?{' '}

@@ -62,13 +62,13 @@ export function formatReportDate(isoDate: string): string {
 }
 
 export function formatPeriod(from: string | null, to: string | null): string {
-  if (!from || !to) return '—';
+  if (!from || !to) return '-';
   return `${formatReportDate(from)} – ${formatReportDate(to)}`;
 }
 
 /** Matches the PDF's formatting so the preview and the file read the same. */
 export function formatCell(value: CellValue | undefined, kind: ValueKind, currency = 'INR'): string {
-  if (value === null || value === undefined || value === '') return '—';
+  if (value === null || value === undefined || value === '') return '-';
   if (typeof value === 'string') return kind === 'date' ? formatReportDate(value) : value;
   if (kind === 'money') {
     return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
@@ -78,7 +78,7 @@ export function formatCell(value: CellValue | undefined, kind: ValueKind, curren
 }
 
 export function formatFileSize(bytes: number | null): string {
-  if (!bytes) return '—';
+  if (!bytes) return '-';
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

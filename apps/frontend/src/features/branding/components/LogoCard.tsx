@@ -47,7 +47,7 @@ export function LogoCard({ organization, canManage }: { organization: Organizati
         <CardTitle>Logo</CardTitle>
         <CardDescription>Shown in the sidebar for everyone in {organization.name}.</CardDescription>
       </CardHeader>
-      <CardContent className="flex items-center gap-6">
+      <CardContent className="flex items-center gap-4 sm:gap-6">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted">
           {organization.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed storage URL, not a Next.js static asset

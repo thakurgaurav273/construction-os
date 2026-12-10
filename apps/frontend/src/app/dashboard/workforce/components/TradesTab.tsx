@@ -78,24 +78,24 @@ export function TradesTab({ workers }: { workers: Worker[] }): React.ReactElemen
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Summary Strip */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{totalWorkers}</p>
+            <p className="text-xl sm:text-2xl font-bold">{totalWorkers}</p>
             <p className="text-xs text-muted-foreground mt-1">Active Workers</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-emerald-600">{totalOnSite}</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600">{totalOnSite}</p>
             <p className="text-xs text-muted-foreground mt-1">On Site Today</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold">{trades.length}</p>
+            <p className="text-xl sm:text-2xl font-bold">{trades.length}</p>
             <p className="text-xs text-muted-foreground mt-1">Trades</p>
           </CardContent>
         </Card>

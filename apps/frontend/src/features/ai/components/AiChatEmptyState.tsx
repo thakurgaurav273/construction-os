@@ -11,7 +11,7 @@ interface AiChatEmptyStateProps {
 
 export function AiChatEmptyState({ suggestions, onSelect }: AiChatEmptyStateProps): React.ReactElement {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-8 py-8">
+    <div className="flex h-full flex-col items-center justify-center gap-6 sm:gap-8 py-8">
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/15 to-indigo-500/15 text-violet-600 ring-1 ring-violet-500/20 dark:text-violet-400">
           <Sparkles className="h-6 w-6" />

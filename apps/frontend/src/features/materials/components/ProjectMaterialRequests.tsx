@@ -75,7 +75,7 @@ export function ProjectMaterialRequests({ projectId, onRequest }: ProjectMateria
           {Array.from({ length: 2 }).map((_, index) => <Skeleton key={index} className="h-11 w-full rounded-md" />)}
         </div>
       ) : requests.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 sm:p-6 text-center">
           <ClipboardList className="h-6 w-6 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             {showAll ? 'This site hasn’t requested any material yet.' : 'No open requests. Everything asked for has been dealt with.'}

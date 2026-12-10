@@ -68,7 +68,7 @@ export function PurchaseOrderDrawer({ orderId, open, onClose, onOpenOrder }: Pur
         </button>
 
         {isLoading && (
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-4 w-64" />
             {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-32 w-full rounded-xl" />)}
@@ -76,7 +76,7 @@ export function PurchaseOrderDrawer({ orderId, open, onClose, onOpenOrder }: Pur
         )}
 
         {isError && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 sm:p-8 text-center">
             <AlertTriangle className="h-8 w-8 text-destructive/60" />
             <p className="text-sm font-medium">Unable to load this purchase order.</p>
             <p className="text-xs text-muted-foreground">It may have been removed, or the connection dropped.</p>
@@ -102,7 +102,7 @@ export function PurchaseOrderDrawer({ orderId, open, onClose, onOpenOrder }: Pur
             </div>
 
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 {sendsBack && (
                   <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/40 dark:bg-amber-950/20">
                     <MessageSquareWarning className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
@@ -115,7 +115,7 @@ export function PurchaseOrderDrawer({ orderId, open, onClose, onOpenOrder }: Pur
 
                 <Section icon={ClipboardList} title="Details">
                   <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <DetailRow label="Requested By">{order.requestedBy?.name ?? '—'}</DetailRow>
+                    <DetailRow label="Requested By">{order.requestedBy?.name ?? '-'}</DetailRow>
                     <DetailRow label="Reviewed By">{order.reviewedBy?.name ?? 'Not reviewed yet'}</DetailRow>
                     <DetailRow label="Requested Date">{formatDay(order.requestedDate)}</DetailRow>
                     <DetailRow label="Expected Delivery">{formatDay(order.expectedDelivery)}</DetailRow>
@@ -168,9 +168,9 @@ export function PurchaseOrderDrawer({ orderId, open, onClose, onOpenOrder }: Pur
                           <tr key={item.id} className="border-b last:border-0">
                             <td className="py-2 pr-2">
                               <p className="font-medium text-foreground">{item.description}</p>
-                              {item.material && <p className="text-muted-foreground">Stock item · {item.material.name}</p>}
+                              {item.material && <p className="text-sm sm:text-base text-muted-foreground">Stock item · {item.material.name}</p>}
                               {order.status === 'APPROVED' && (
-                                <p className="text-muted-foreground">{item.receivedQuantity} of {item.quantity} {item.unit} received</p>
+                                <p className="text-sm sm:text-base text-muted-foreground">{item.receivedQuantity} of {item.quantity} {item.unit} received</p>
                               )}
                             </td>
                             <td className="text-right py-2 px-2 whitespace-nowrap">{item.quantity} {item.unit}</td>

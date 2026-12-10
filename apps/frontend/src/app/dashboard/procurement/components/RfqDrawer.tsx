@@ -56,7 +56,7 @@ export function RfqDrawer({ rfqId, open, onClose, onOpenOrder }: RfqDrawerProps)
         </button>
 
         {isLoading && (
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-4 w-72" />
             {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-28 w-full rounded-xl" />)}
@@ -64,7 +64,7 @@ export function RfqDrawer({ rfqId, open, onClose, onOpenOrder }: RfqDrawerProps)
         )}
 
         {isError && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 sm:p-8 text-center">
             <AlertTriangle className="h-8 w-8 text-destructive/60" />
             <p className="text-sm font-medium">Unable to load this RFQ.</p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
@@ -86,7 +86,7 @@ export function RfqDrawer({ rfqId, open, onClose, onOpenOrder }: RfqDrawerProps)
             </div>
 
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 {rfq.purchaseOrder && (
                   <button
                     type="button"
@@ -105,12 +105,12 @@ export function RfqDrawer({ rfqId, open, onClose, onOpenOrder }: RfqDrawerProps)
                     <ClipboardList className="h-4 w-4 text-muted-foreground" /> Details
                   </h4>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                    <div><dt className="text-xs text-muted-foreground">Project</dt><dd className="font-medium">{rfq.project?.name ?? '—'}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Raised By</dt><dd className="font-medium">{rfq.createdBy?.name ?? '—'}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Project</dt><dd className="font-medium">{rfq.project?.name ?? '-'}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Raised By</dt><dd className="font-medium">{rfq.createdBy?.name ?? '-'}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Issued</dt><dd className="font-medium">{formatDay(rfq.issuedDate)}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Closing</dt><dd className="font-medium">{formatDay(rfq.closingDate)}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Estimated Value</dt><dd className="font-medium">{rfq.estimatedValue ? formatCurrency(rfq.estimatedValue) : '—'}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Lowest Quote</dt><dd className="font-medium">{rfq.lowestQuote !== null ? formatCurrency(rfq.lowestQuote) : '—'}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Estimated Value</dt><dd className="font-medium">{rfq.estimatedValue ? formatCurrency(rfq.estimatedValue) : '-'}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Lowest Quote</dt><dd className="font-medium">{rfq.lowestQuote !== null ? formatCurrency(rfq.lowestQuote) : '-'}</dd></div>
                   </dl>
                   {rfq.description && <p className="mt-3 text-xs text-muted-foreground leading-relaxed">{rfq.description}</p>}
                 </section>

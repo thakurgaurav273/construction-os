@@ -126,6 +126,11 @@ model User {
   aiConversations         AiConversation[]
   preparedRaBills         RaBill[]            @relation("RaBillPreparer")
   certifiedRaBills        RaBill[]            @relation("RaBillCertifier")
+  raisedVariations        VariationOrder[]    @relation("VariationRaiser")
+  decidedVariations       VariationOrder[]    @relation("VariationDecider")
+  preparedEscalationBills EscalationBill[]    @relation("EscalationBillPreparer")
+  finalisedEscalationBills EscalationBill[]   @relation("EscalationBillFinaliser")
+  clientMaterialMovements ClientMaterialMovement[]
   helpProgress            HelpProgress[]
 
   @@map("users")
@@ -143,6 +148,9 @@ model Organization {
   currency  String   @default("INR")
   timezone  String   @default("Asia/Kolkata")
   settings  Json?
+  /// What the organization pays for. While trialEndsAt is in the future a Starter organization gets Growth limits.
+  plan        OrganizationPlan @default(STARTER)
+  trialEndsAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -195,6 +203,13 @@ model Organization {
   clients                 Client[]
   contracts               Contract[]
   raBills                 RaBill[]
+  variationOrders         VariationOrder[]
+  priceIndexSeries        PriceIndexSeries[]
+  consumptionNorms        ConsumptionNorm[]
+  clientSuppliedMaterials ClientSuppliedMaterial[]
+  clientMaterialMovements ClientMaterialMovement[]
+  escalationRules         EscalationRule[]
+  escalationBills         EscalationBill[]
   helpProgress            HelpProgress[]
   workerCertifications    WorkerCertification[]
 
@@ -707,6 +722,8 @@ model Material {
   poLineItems           PoLineItem[]
   materialIssues        MaterialIssue[]
   materialRequestItems  MaterialRequestItem[]
+  normComponents        ConsumptionNormComponent[]
+  clientSupplies        ClientSuppliedMaterial[]
 
   @@unique([sku, organizationId])
   @@index([organizationId])
@@ -898,6 +915,8 @@ enum InventoryTransactionType {
   CONSUMPTION
   RETURN
   DAMAGE
+  /// Stock handed back to whoever supplied it, e.g. unused client-supplied material.
+  RETURN_TO_SUPPLIER
 }
 
 enum StockAdjustmentReason {
@@ -940,6 +959,7 @@ model Warehouse {
   transfersTo   StockTransfer[]        @relation("TransferTo")
   deliveries    Delivery[]
   materialIssues MaterialIssue[]
+  clientMaterialMovements ClientMaterialMovement[]
 
   @@unique([code, organizationId])
   @@index([organizationId])
@@ -2080,6 +2100,10 @@ model Contract {
   bills        RaBill[]
   retentionReleases RetentionRelease[]
   materialIssues    MaterialIssue[]
+  variations        VariationOrder[]
+  escalationRule    EscalationRule?
+  escalationBills   EscalationBill[]
+  clientSuppliedMaterials ClientSuppliedMaterial[]
 
   @@unique([organizationId, code])
   @@index([organizationId, direction])
@@ -2101,8 +2125,12 @@ model ContractItem {
   rate        Decimal  @db.Decimal(15, 2)
   /// Extra / non-scheduled item added after award.
   isExtra     Boolean  @default(false)
+  /// Quantity at award, kept once an approved variation changes it (0 for an item a variation added).
+  originalQuantity Decimal? @db.Decimal(15, 3)
   /// On a subcontract: the client BOQ line this work delivers, for margin per item.
   clientItemId String?
+  /// How much material a unit of this work takes, for reconciling theoretical against actual consumption.
+  normId      String?
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -2110,11 +2138,14 @@ model ContractItem {
   clientItem      ContractItem?  @relation("SubcontractItemLinks", fields: [clientItemId], references: [id], onDelete: SetNull)
   subcontractItems ContractItem[] @relation("SubcontractItemLinks")
   contract     Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  norm         ConsumptionNorm?    @relation(fields: [normId], references: [id], onDelete: SetNull)
   lines        RaBillLine[]
   measurements RaBillMeasurement[]
+  variations   VariationOrder[]
 
   @@unique([contractId, itemNo])
   @@index([contractId])
+  @@index([normId])
   @@map("contract_items")
 }
 
@@ -2182,6 +2213,7 @@ model RaBill {
   receipts     RaBillReceipt[]
   /// The vendor bill raised in Finance when a subcontract bill is certified.
   invoice      Invoice?
+  escalationSource EscalationBillSource?
 
   @@unique([contractId, sequence])
   @@index([organizationId, status])
@@ -2305,4 +2337,352 @@ model RetentionRelease {
 
   @@index([contractId])
   @@map("retention_releases")
+}
+
+enum DemoRequestStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+/// A demo request from the public site. Sales data for the SitePilot team, not tenant data, so it belongs to
+/// no organization and only platform admins see it.
+model DemoRequest {
+  id             String            @id @default(uuid())
+  name           String
+  company        String
+  email          String
+  phone          String?
+  role           String?
+  projectCount   String?
+  message        String            @default("")
+  status         DemoRequestStatus @default(NEW)
+  /// Platform admin who last changed the status.
+  updatedByEmail String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@map("demo_requests")
+}
+
+enum VariationKind {
+  NEW_ITEM
+  QUANTITY_CHANGE
+}
+
+/// How a new item's rate was arrived at.
+enum VariationRateBasis {
+  DSR
+  MARKET_RATE
+  AGREED
+}
+
+enum VariationStatus {
+  RAISED
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+/// A change to a contract after award: a new item, or more (or less) of an existing one. Only approval changes
+/// the BOQ, so only approved variations can be billed.
+model VariationOrder {
+  id                String              @id @default(uuid())
+  /// VO-0001, numbered per contract.
+  code              String
+  contractId        String
+  kind              VariationKind
+  /// QUANTITY_CHANGE: the item being changed. NEW_ITEM: the item created when it is approved.
+  contractItemId    String?
+  itemNo            String
+  rateCode          String?
+  description       String
+  unit              String
+  /// New items only; a quantity change is paid at the item's contract rate.
+  rateBasis         VariationRateBasis?
+  /// NEW_ITEM: the item's quantity. QUANTITY_CHANGE: the change, negative for an omission.
+  quantity          Decimal             @db.Decimal(15, 3)
+  rate              Decimal             @db.Decimal(15, 2)
+  approvedQuantity  Decimal?            @db.Decimal(15, 3)
+  approvedRate      Decimal?            @db.Decimal(15, 2)
+  reason            String
+  /// The approval letter or reference, and the reason when rejected.
+  approvalReference String?
+  decisionNote      String              @default("")
+  status            VariationStatus     @default(RAISED)
+  submittedAt       DateTime?
+  decidedAt         DateTime?
+  raisedById        String?
+  decidedById       String?
+  organizationId    String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id])
+  contract     Contract      @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  contractItem ContractItem? @relation(fields: [contractItemId], references: [id], onDelete: SetNull)
+  raisedBy     User?         @relation("VariationRaiser", fields: [raisedById], references: [id], onDelete: SetNull)
+  decidedBy    User?         @relation("VariationDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@unique([contractId, code])
+  @@index([organizationId, status])
+  @@index([contractItemId])
+  @@map("variation_orders")
+}
+
+enum OrganizationPlan {
+  STARTER
+  GROWTH
+  ENTERPRISE
+}
+
+/// Where a price index comes from. Values are entered (or imported) monthly; nothing is fetched automatically.
+enum PriceIndexSource {
+  WPI
+  CPI_IW
+  RBI
+  STATE
+  OTHER
+}
+
+/// One index an organization tracks, e.g. "WPI - Cement" or "CPI-IW (Labour)".
+model PriceIndexSeries {
+  id             String           @id @default(uuid())
+  name           String
+  source         PriceIndexSource
+  notes          String           @default("")
+  organizationId String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id])
+  values       PriceIndexValue[]
+  components   EscalationComponent[]
+
+  @@unique([organizationId, name])
+  @@map("price_index_series")
+}
+
+/// The index for one month; month is the first day of that month.
+model PriceIndexValue {
+  id        String   @id @default(uuid())
+  seriesId  String
+  month     DateTime @db.Date
+  value     Decimal  @db.Decimal(12, 4)
+  updatedAt DateTime @updatedAt
+
+  series PriceIndexSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@unique([seriesId, month])
+  @@map("price_index_values")
+}
+
+/// A contract's price variation clause (e.g. CPWD clause 10CC): the base month and the escalable components.
+model EscalationRule {
+  id             String   @id @default(uuid())
+  contractId     String   @unique
+  /// Shown on the bill, e.g. "Clause 10CC".
+  clauseName     String
+  /// The index month the contract rates are based on, usually the month before tenders were due.
+  baseMonth      DateTime @db.Date
+  notes          String   @default("")
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id])
+  contract     Contract              @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  components   EscalationComponent[]
+
+  @@map("escalation_rules")
+}
+
+/// A share of the work value that moves with one index, e.g. cement 15% on WPI - Cement.
+model EscalationComponent {
+  id           String  @id @default(uuid())
+  ruleId       String
+  name         String
+  sharePercent Decimal @db.Decimal(5, 2)
+  seriesId     String
+  sortOrder    Int     @default(0)
+
+  rule   EscalationRule   @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  series PriceIndexSeries @relation(fields: [seriesId], references: [id])
+
+  @@index([ruleId])
+  @@map("escalation_components")
+}
+
+enum EscalationBillStatus {
+  DRAFT
+  FINAL
+}
+
+/// Price variation for a period, worked out from the certified RA bills in it. The working is stored as calculated,
+/// so a final bill never changes when indices or the rule are edited later.
+model EscalationBill {
+  id             String               @id @default(uuid())
+  contractId     String
+  organizationId String
+  /// 1, 2, 3… within the contract (ESC-01, ESC-02…).
+  sequence       Int
+  /// First and last month of the period (first day of each month).
+  periodFrom     DateTime             @db.Date
+  periodTo       DateTime             @db.Date
+  status         EscalationBillStatus @default(DRAFT)
+  clauseName     String
+  baseMonth      DateTime             @db.Date
+  /// Gross of the RA bills in the period.
+  grossWorkDone  Decimal              @db.Decimal(15, 2)
+  /// Extra items paid at market rates, which escalation does not apply to.
+  excludedAmount Decimal              @db.Decimal(15, 2)
+  /// W in the clause formula: gross work done less the excluded amount.
+  workDoneValue  Decimal              @db.Decimal(15, 2)
+  totalAmount    Decimal              @db.Decimal(15, 2)
+  preparedById   String?
+  finalisedById  String?
+  finalisedAt    DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization           @relation(fields: [organizationId], references: [id])
+  contract     Contract               @relation(fields: [contractId], references: [id])
+  preparedBy   User?                  @relation("EscalationBillPreparer", fields: [preparedById], references: [id], onDelete: SetNull)
+  finalisedBy  User?                  @relation("EscalationBillFinaliser", fields: [finalisedById], references: [id], onDelete: SetNull)
+  lines        EscalationBillLine[]
+  sources      EscalationBillSource[]
+
+  @@unique([contractId, sequence])
+  @@index([organizationId, status])
+  @@map("escalation_bills")
+}
+
+/// One component's working: V = W × share% × (current index − base index) ÷ base index.
+model EscalationBillLine {
+  id           String  @id @default(uuid())
+  billId       String
+  name         String
+  seriesName   String
+  sharePercent Decimal @db.Decimal(5, 2)
+  baseIndex    Decimal @db.Decimal(12, 4)
+  /// Average of the monthly indices in the period.
+  currentIndex Decimal @db.Decimal(12, 4)
+  /// The monthly values that were averaged, as [{ month, value }].
+  monthlyIndices Json
+  amount       Decimal @db.Decimal(15, 2)
+  sortOrder    Int     @default(0)
+
+  bill EscalationBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@index([billId])
+  @@map("escalation_bill_lines")
+}
+
+/// An RA bill counted in an escalation bill. Each RA bill is counted once.
+model EscalationBillSource {
+  id             String  @id @default(uuid())
+  billId         String
+  raBillId       String  @unique
+  grossAmount    Decimal @db.Decimal(15, 2)
+  excludedAmount Decimal @db.Decimal(15, 2)
+
+  bill   EscalationBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  raBill RaBill         @relation(fields: [raBillId], references: [id])
+
+  @@index([billId])
+  @@map("escalation_bill_sources")
+}
+
+/// A standard consumption per unit of work, e.g. bags of cement per m³ of RCC M25, shared across the organization's contracts.
+model ConsumptionNorm {
+  id             String   @id @default(uuid())
+  name           String
+  /// The unit of work the quantities are per, e.g. m³; matched against BOQ item units.
+  workUnit       String
+  notes          String?
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization  Organization               @relation(fields: [organizationId], references: [id])
+  components    ConsumptionNormComponent[]
+  contractItems ContractItem[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("consumption_norms")
+}
+
+model ConsumptionNormComponent {
+  id              String  @id @default(uuid())
+  normId          String
+  materialId      String
+  /// In the material's own unit, per one unit of work.
+  quantityPerUnit Decimal @db.Decimal(15, 4)
+  /// Permissible wastage on top of the theoretical quantity.
+  wastagePercent  Decimal @default(0) @db.Decimal(5, 2)
+  sortOrder       Int     @default(0)
+
+  norm     ConsumptionNorm @relation(fields: [normId], references: [id], onDelete: Cascade)
+  material Material        @relation(fields: [materialId], references: [id])
+
+  @@unique([normId, materialId])
+  @@index([materialId])
+  @@map("consumption_norm_components")
+}
+
+enum ClientMaterialMovementType {
+  RECEIVED
+  RETURNED
+}
+
+/// Material the client supplies on a contract (free issue), and the rates it is recovered at.
+model ClientSuppliedMaterial {
+  id             String   @id @default(uuid())
+  contractId     String
+  materialId     String
+  /// Rupees per unit the client recovers for material used, and the stock value it is received at.
+  issueRate      Decimal  @db.Decimal(15, 2)
+  /// Rupees per unit recovered for consumption beyond the permissible wastage.
+  penalRate      Decimal  @db.Decimal(15, 2)
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contract     Contract                 @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  material     Material                 @relation(fields: [materialId], references: [id])
+  organization Organization             @relation(fields: [organizationId], references: [id])
+  movements    ClientMaterialMovement[]
+
+  @@unique([contractId, materialId])
+  @@index([organizationId])
+  @@map("client_supplied_materials")
+}
+
+/// Client-supplied material received into a store (CMR) or handed back to the client (CRN). Moves stock through the ledger.
+model ClientMaterialMovement {
+  id             String                     @id @default(uuid())
+  code           String
+  type           ClientMaterialMovementType
+  supplyId       String
+  warehouseId    String
+  quantity       Decimal                    @db.Decimal(15, 3)
+  movedOn        DateTime                   @db.Date
+  /// The client's challan or gate pass number.
+  challanNo      String?
+  note           String?
+  recordedById   String
+  organizationId String
+  createdAt      DateTime                   @default(now())
+
+  supply       ClientSuppliedMaterial @relation(fields: [supplyId], references: [id], onDelete: Restrict)
+  warehouse    Warehouse              @relation(fields: [warehouseId], references: [id])
+  recordedBy   User                   @relation(fields: [recordedById], references: [id])
+  organization Organization           @relation(fields: [organizationId], references: [id])
+
+  @@unique([code, organizationId])
+  @@index([supplyId])
+  @@index([organizationId])
+  @@map("client_material_movements")
 }

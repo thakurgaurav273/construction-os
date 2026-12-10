@@ -54,7 +54,7 @@ const shortVendorName = (name: string): string => {
 };
 
 function itemSummary(delivery: Delivery): string {
-  if (delivery.items.length === 0) return delivery.notes ?? '—';
+  if (delivery.items.length === 0) return delivery.notes ?? '-';
   return delivery.items.map((item) => `${item.quantity} ${item.unit} ${item.description}`).join(', ');
 }
 
@@ -78,8 +78,8 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
     : 'No deliveries match this filter.';
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {STATUS_CARDS.map((card, idx) => {
           const Icon = card.icon;
           return (
@@ -90,7 +90,7 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
                     <p className="text-sm text-muted-foreground">{card.label}</p>
                     <Icon className={`h-4 w-4 ${card.text}`} />
                   </div>
-                  <p className={`text-2xl font-bold mt-1 ${card.text}`}>{counts[card.key] ?? 0}</p>
+                  <p className={`text-xl sm:text-2xl font-bold mt-1 ${card.text}`}>{counts[card.key] ?? 0}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -98,7 +98,7 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         <AnalyticsChart title="Weekly Deliveries" description="Received on time vs late, by week" height={260}>
           {analytics ? (
             <ResponsiveContainer width="100%" height="100%">
@@ -132,9 +132,9 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
         </AnalyticsChart>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-1">
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <h4 className="text-sm font-semibold mb-4">Upcoming Deliveries</h4>
             <DeliveryTimeline deliveries={deliveries} onSelect={(delivery) => onOpenOrder(delivery.purchaseOrder.id)} />
           </CardContent>
@@ -168,13 +168,13 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
               <MobileCard
                 onClick={() => onOpenOrder(delivery.purchaseOrder.id)}
                 title={delivery.purchaseOrder.poNumber}
-                subtitle={delivery.vendor?.name ?? '—'}
+                subtitle={delivery.vendor?.name ?? '-'}
                 aside={<StatusBadge kind="delivery" value={deliveryBadgeValue(delivery)} />}
                 meta={[
                   { label: 'Date', value: format(new Date(delivery.receivedAt ?? delivery.scheduledDate), 'dd MMM yyyy') },
-                  { label: 'GRN / Tracking', value: delivery.grnNumber ?? delivery.trackingId ?? '—' },
+                  { label: 'GRN / Tracking', value: delivery.grnNumber ?? delivery.trackingId ?? '-' },
                   { label: 'Items', value: itemSummary(delivery) },
-                  { label: 'Project', value: delivery.project?.name ?? '—' },
+                  { label: 'Project', value: delivery.project?.name ?? '-' },
                 ]}
               />
             )}
@@ -214,8 +214,8 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
                         className="border-b last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none transition-colors cursor-pointer"
                       >
                         <td className="px-4 py-3 font-medium whitespace-nowrap">{delivery.purchaseOrder.poNumber}</td>
-                        <td className="px-4 py-3 hidden md:table-cell text-muted-foreground max-w-[180px] truncate">{delivery.vendor?.name ?? '—'}</td>
-                        <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground max-w-[160px] truncate">{delivery.project?.name ?? '—'}</td>
+                        <td className="px-4 py-3 hidden md:table-cell text-muted-foreground max-w-[180px] truncate">{delivery.vendor?.name ?? '-'}</td>
+                        <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground max-w-[160px] truncate">{delivery.project?.name ?? '-'}</td>
                         <td className="px-4 py-3 hidden xl:table-cell">
                           <Badge variant="secondary" className="text-xs">{delivery.purchaseOrder.category}</Badge>
                         </td>
@@ -225,7 +225,7 @@ export function DeliveriesTab({ deliveries, analytics, onOpenOrder }: Deliveries
                         </td>
                         <td className="px-4 py-3"><StatusBadge kind="delivery" value={deliveryBadgeValue(delivery)} /></td>
                         <td className="px-4 py-3 hidden xl:table-cell font-mono text-xs text-muted-foreground">
-                          {delivery.grnNumber ?? delivery.trackingId ?? '—'}
+                          {delivery.grnNumber ?? delivery.trackingId ?? '-'}
                         </td>
                       </motion.tr>
                     ))

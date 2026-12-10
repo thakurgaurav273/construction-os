@@ -29,7 +29,7 @@ function currencyFormatter(currency: string): Intl.NumberFormat {
 
 /** Display text for one value, shared by the PDF and email so they read the same. */
 export function formatValue(value: CellValue, kind: ValueKind, currency: string): string {
-  if (value === null || value === '') return '—';
+  if (value === null || value === '') return '-';
   if (typeof value === 'string') return kind === 'date' ? formatDate(value) : value;
   switch (kind) {
     case 'money': return currencyFormatter(currency).format(value);

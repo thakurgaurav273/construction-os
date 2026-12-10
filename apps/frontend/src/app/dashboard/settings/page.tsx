@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Bell, Building2, FileSpreadsheet, History, Palette, Plug, Shield, Sparkles, UserRound, Users, type LucideIcon,
+  Bell, Building2, FileSpreadsheet, Gauge, History, Palette, Plug, Shield, Sparkles, UserRound, Users, type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@sitepilot/ui';
 import type { Permission } from '@sitepilot/types';
@@ -17,6 +17,7 @@ import { ProfileTab } from '@/features/settings/components/ProfileTab';
 import { SecurityTab } from '@/features/settings/components/SecurityTab';
 import { IntegrationsTab } from '@/features/settings/components/IntegrationsTab';
 import { ImportTemplatesTab } from '@/features/data-import/components/ImportTemplatesTab';
+import { PlanTab } from '@/features/plans/components/PlanTab';
 
 interface SettingsTab {
   id: string;
@@ -42,6 +43,7 @@ const SECTIONS: { title: string; tabs: SettingsTab[] }[] = [
     tabs: [
       { id: 'organization', name: 'Organization', icon: Building2, component: OrganizationSettingsTab, permission: 'organization.manage' },
       { id: 'members', name: 'Members & Roles', icon: Users, component: MembersTab },
+      { id: 'plan', name: 'Plan & Usage', icon: Gauge, component: PlanTab },
       { id: 'branding', name: 'Branding', icon: Palette, component: BrandingTab, permission: 'organization.manage' },
       { id: 'integrations', name: 'Integrations', icon: Plug, component: IntegrationsTab, permission: 'organization.manage' },
       { id: 'ai', name: 'AI', icon: Sparkles, component: AiSettingsTab, permission: 'ai.manage' },
@@ -91,7 +93,7 @@ export default function SettingsPage(): React.ReactElement {
     <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       <div className="mb-4 sm:mb-8">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Settings</h2>
-        <p className="text-muted-foreground mt-1">Manage your account, your team and how this workspace is set up.</p>
+        <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage your account, your team and how this workspace is set up.</p>
       </div>
 
       <div className="flex flex-col gap-4 md:flex-row md:gap-8">
@@ -116,7 +118,7 @@ export default function SettingsPage(): React.ReactElement {
         </nav>
 
         <aside className="hidden w-64 shrink-0 md:block">
-          <nav className="flex flex-col gap-6" aria-label="Settings sections">
+          <nav className="flex flex-col gap-4 sm:gap-6" aria-label="Settings sections">
             {sections.map((section) => (
               <div key={section.title} className="space-y-1">
                 <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.title}</p>
@@ -140,7 +142,7 @@ export default function SettingsPage(): React.ReactElement {
           </nav>
         </aside>
 
-        <main className="flex-1 min-w-0 space-y-6">
+        <main className="flex-1 min-w-0 space-y-4 sm:space-y-6">
           <ActiveTab />
         </main>
       </div>

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/accept-invitation'];
-const AUTH_ROUTES = ['/login', '/register'];
+const PUBLIC_ROUTES = ['/login', '/register', '/demo', '/forgot-password', '/reset-password', '/accept-invitation'];
+const AUTH_ROUTES = ['/login', '/register', '/demo'];
 /** The public marketing site. Matched exactly or as a parent path, so '/product' never opens '/products'. */
 const MARKETING_ROUTES = ['/product', '/pricing', '/security', '/contact', '/privacy', '/terms', '/sitemap.xml', '/robots.txt'];
 
@@ -31,5 +31,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|public).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|opengraph-image|public).*)'],
 };

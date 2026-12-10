@@ -34,7 +34,7 @@ export function YourAccessCard(): React.ReactElement {
           <>
             <div className="rounded-lg bg-muted/40 px-4 py-3 text-sm">
               <p className="font-medium">{formatRole(role)}</p>
-              <p className="text-muted-foreground">{ROLE_SUMMARIES[role]}</p>
+              <p className="text-sm sm:text-base text-muted-foreground">{ROLE_SUMMARIES[role]}</p>
               <p className="mt-1 text-xs text-muted-foreground">{selected.size} of {catalogue.permissions.length} permissions</p>
             </div>
             <PermissionChecklist catalogue={catalogue.permissions} selected={selected} baseline={rolePermissions} />

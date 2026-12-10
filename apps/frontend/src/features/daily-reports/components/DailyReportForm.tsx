@@ -111,13 +111,13 @@ export function DailyReportForm({ projectId, report }: DailyReportFormProps) {
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit((values) => handleSave(values, 'submit'))}
-        className="space-y-8"
+        className="space-y-6 sm:space-y-8"
         noValidate
       >
         <GeneralInfoCard />
         <WorkCompletedCard />
         <LabourCard />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           <MaterialsCard />
           <EquipmentCard />
         </div>

@@ -32,7 +32,7 @@ function InfoRow({ icon: Icon, label, value }: { icon: React.ComponentType<{ cla
       <Icon className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
       <div className="min-w-0">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="text-sm break-words">{value || '—'}</p>
+        <p className="text-sm break-words">{value || '-'}</p>
       </div>
     </div>
   );
@@ -122,7 +122,7 @@ export function VendorDrawer({ vendor, open, onClose, onOpenOrder }: VendorDrawe
             </div>
 
             <ScrollArea className="flex-1 min-h-0">
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 <div className="rounded-xl border bg-card p-4">
                   <h4 className="text-sm font-semibold flex items-center gap-1.5 mb-3">
                     <User className="h-4 w-4 text-muted-foreground" /> Contact & Terms
@@ -179,7 +179,7 @@ export function VendorDrawer({ vendor, open, onClose, onOpenOrder }: VendorDrawe
                     <div>
                       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Last Order</p>
                       <p className="text-sm font-semibold">
-                        {vendor.stats.lastOrderDate ? format(new Date(vendor.stats.lastOrderDate), 'dd MMM yyyy') : '—'}
+                        {vendor.stats.lastOrderDate ? format(new Date(vendor.stats.lastOrderDate), 'dd MMM yyyy') : '-'}
                       </p>
                     </div>
                   </div>

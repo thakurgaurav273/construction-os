@@ -15,7 +15,7 @@ function Tile({ label, value, hint, tone }: { label: string; value: string; hint
   return (
     <div className="min-w-0">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn('truncate text-lg font-semibold tabular-nums', tone)}>{value}</p>
+      <p className={cn('truncate text-base font-semibold tabular-nums sm:text-lg', tone)}>{value}</p>
       {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -44,7 +44,7 @@ function Row({ row }: { row: MarginRow }): React.ReactElement {
         <span className="text-sm md:text-right"><span className="text-xs text-muted-foreground md:hidden">Cost </span>{row.subcontracts.length > 0 ? formatAmount(row.cost) : <Badge variant="secondary">No subcontract linked</Badge>}</span>
         {/* Without a linked subcontract there is nothing to compare: own work, or not linked yet. */}
         {row.subcontracts.length === 0 ? (
-          <span className="text-sm text-muted-foreground md:text-right">—</span>
+          <span className="text-sm text-muted-foreground md:text-right">-</span>
         ) : (
           <span className={cn('text-sm font-medium md:text-right', marginTone(row.margin))}>
             {formatAmount(row.margin)}{row.marginPercent !== null && <span className="ml-1 text-xs">({row.marginPercent}%)</span>}
@@ -102,7 +102,7 @@ export function MarginView(): React.ReactElement {
       ) : (
         <>
           <Card>
-            <CardContent className="grid grid-cols-2 gap-4 p-5 lg:grid-cols-5">
+            <CardContent className="grid grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-5">
               <Tile label="Billed to clients" value={formatAmount(data.totals.billed)} hint="Certified work value" />
               <Tile label="Subcontract cost" value={formatAmount(data.totals.subcontractCost)} hint={data.totals.unlinkedCost > 0 ? `${formatAmount(data.totals.unlinkedCost)} not linked` : 'All linked'} />
               <Tile label="Margin" value={formatAmount(data.totals.margin)} tone={marginTone(data.totals.margin)} hint={data.totals.marginPercent !== null ? `${data.totals.marginPercent}% of billed` : undefined} />
@@ -122,7 +122,7 @@ export function MarginView(): React.ReactElement {
 
           {data.unlinked.length > 0 && (
             <Card>
-              <CardContent className="space-y-2 p-5">
+              <CardContent className="space-y-2 p-4 sm:p-5">
                 <p className="text-sm font-medium">Subcontract work not linked to a client line</p>
                 <p className="text-xs text-muted-foreground">It counts as cost, but isn’t set against any client item. Link it from the subcontract’s BOQ.</p>
                 <ul className="divide-y rounded-lg border text-sm">

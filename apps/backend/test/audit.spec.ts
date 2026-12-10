@@ -46,6 +46,11 @@ const UNAUDITED_WRITES = new Set([
   'PlatformIntegrationsController.removeStorage',
   'PlatformIntegrationsController.saveEmail',
   'PlatformIntegrationsController.removeEmail',
+  // Demo requests are sales data that belong to no tenant: a visitor's form, and its status, stamped with the admin's email.
+  'PublicDemoRequestsController.create',
+  'PlatformDemoRequestsController.updateStatus',
+  // Platform staff changing a tenant's plan: logged by PlansService, not part of any one organization's audit log.
+  'PlatformPlansController.update',
 ]);
 
 describe('audit coverage', () => {

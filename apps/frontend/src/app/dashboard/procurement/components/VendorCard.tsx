@@ -66,7 +66,7 @@ export function VendorCard({ vendor, onClick }: VendorCardProps): React.ReactEle
       aria-label={`Open ${vendor.name}`}
       className={`hover:shadow-md transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${vendor.status === 'INACTIVE' ? 'opacity-70' : ''}`}
     >
-      <CardContent className="p-5 space-y-4">
+      <CardContent className="p-4 sm:p-5 space-y-4">
         <div className="flex items-start gap-3">
           <Avatar className={`h-11 w-11 shrink-0 ${color} text-white`}>
             <AvatarFallback className={`${color} text-white text-sm font-bold`}>
@@ -105,7 +105,7 @@ export function VendorCard({ vendor, onClick }: VendorCardProps): React.ReactEle
           />
           <Metric
             label="On-Time"
-            value={vendor.stats.onTimeDeliveryPercent === null ? '—' : `${vendor.stats.onTimeDeliveryPercent}%`}
+            value={vendor.stats.onTimeDeliveryPercent === null ? '-' : `${vendor.stats.onTimeDeliveryPercent}%`}
           />
           <Metric label="Projects" value={vendor.stats.projectCount} />
           <Metric label="Outstanding" value={formatCompactINR(vendor.outstandingBalance)} />

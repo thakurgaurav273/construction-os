@@ -48,11 +48,11 @@ function KpiCard({ title, value, description, icon, accentClass = '' }: KpiCardP
   return (
     <Card className={`hover:shadow-md transition-all group ${accentClass}`}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-xs sm:text-sm font-medium leading-tight text-muted-foreground">{title}</CardTitle>
         <div className="text-muted-foreground group-hover:text-primary transition-colors">{icon}</div>
       </CardHeader>
       <CardContent>
-        {value === undefined ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{value}</div>}
+        {value === undefined ? <Skeleton className="h-8 w-16" /> : <div className="text-xl sm:text-2xl font-bold">{value}</div>}
         <p className="text-xs text-muted-foreground mt-1">{description}</p>
       </CardContent>
     </Card>
@@ -88,7 +88,7 @@ export default function WorkforcePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       {/* Page Header */}
       <motion.div
         initial={false}
@@ -116,7 +116,7 @@ export default function WorkforcePage(): React.ReactElement {
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6"
       >
         <motion.div variants={itemVariants}>
           <KpiCard title="Total Workforce" value={stats?.total} description="Active across all sites" icon={<Users className="h-4 w-4" />} />
@@ -163,7 +163,7 @@ export default function WorkforcePage(): React.ReactElement {
       </motion.div>
 
       {/* Main Content + Alerts */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-4">
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}

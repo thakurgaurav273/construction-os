@@ -39,11 +39,11 @@ export function ProcurementKpiCard({
   return (
     <Card className={`hover:shadow-md transition-all group ${accentClass}`}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-xs sm:text-sm font-medium leading-tight text-muted-foreground">{title}</CardTitle>
         <div className="text-muted-foreground group-hover:text-primary transition-colors">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-xl sm:text-2xl font-bold">{value}</div>
         <div className="flex items-center gap-1.5 mt-1">
           {trendLabel && trendDirection !== 'flat' && (
             <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${trendColor(trendDirection, invertTrendColor)}`}>

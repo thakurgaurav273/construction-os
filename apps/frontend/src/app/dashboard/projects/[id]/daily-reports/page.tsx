@@ -42,12 +42,12 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
     <motion.div
       initial={false}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6 max-w-6xl mx-auto"
+      className="space-y-4 sm:space-y-6 max-w-6xl mx-auto"
     >
       <div className="flex flex-col sm:flex-row items-start justify-between space-y-4 sm:space-y-0">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Daily Reports</h2>
-          <p className="text-muted-foreground mt-1">Track daily site progress, weather, and safety logs.</p>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Track daily site progress, weather, and safety logs.</p>
         </div>
         {isOpen && (
           <Can permission="dailyReport.write">
@@ -88,7 +88,7 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 space-y-3">
+            <div className="p-4 sm:p-6 space-y-3">
               {Array.from({ length: 5 }).map((_, index) => (
                 <Skeleton key={index} className="h-10 w-full" />
               ))}
@@ -127,7 +127,7 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
                   <MobileCard
                     href={`/dashboard/projects/${params.id}/daily-reports/${report.id}`}
                     title={format(new Date(report.date), 'MMM dd, yyyy')}
-                    subtitle={report.submittedBy?.name ?? '—'}
+                    subtitle={report.submittedBy?.name ?? '-'}
                     aside={<DailyReportStatusBadge status={report.status} />}
                     meta={[
                       { label: 'Labour', value: report.labourCount },
@@ -137,7 +137,7 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
                           ? <span className="font-medium text-amber-600">{report.issues.length} logged</span>
                           : 'None',
                       },
-                      { label: 'Weather', value: report.weather ?? '—' },
+                      { label: 'Weather', value: report.weather ?? '-' },
                     ]}
                   />
                 )}
@@ -146,13 +146,13 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30">
                     <tr>
-                      <th className="px-6 py-4 font-medium">Date</th>
-                      <th className="px-6 py-4 font-medium">Author</th>
-                      <th className="px-6 py-4 font-medium">Weather</th>
-                      <th className="px-6 py-4 font-medium">Labour</th>
-                      <th className="px-6 py-4 font-medium">Issues</th>
-                      <th className="px-6 py-4 font-medium">Status</th>
-                      <th className="px-6 py-4 font-medium text-right">Actions</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Date</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Author</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Weather</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Labour</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Issues</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium">Status</th>
+                      <th className="px-4 sm:px-6 py-4 font-medium text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/50">
@@ -164,14 +164,14 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
                       const issueCount = report.issues.length;
                       return (
                         <tr key={report.id} className="hover:bg-muted/10 transition-colors group">
-                          <td className="px-6 py-4 font-medium flex items-center">
+                          <td className="px-4 sm:px-6 py-4 font-medium flex items-center">
                             <FileText className="mr-3 h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                             {format(new Date(report.date), 'MMM dd, yyyy')}
                           </td>
-                          <td className="px-6 py-4">{report.submittedBy?.name ?? '—'}</td>
-                          <td className="px-6 py-4 text-muted-foreground">{report.weather ?? '—'}</td>
-                          <td className="px-6 py-4 text-muted-foreground">{report.labourCount}</td>
-                          <td className="px-6 py-4">
+                          <td className="px-4 sm:px-6 py-4">{report.submittedBy?.name ?? '-'}</td>
+                          <td className="px-4 sm:px-6 py-4 text-muted-foreground">{report.weather ?? '-'}</td>
+                          <td className="px-4 sm:px-6 py-4 text-muted-foreground">{report.labourCount}</td>
+                          <td className="px-4 sm:px-6 py-4">
                             {issueCount > 0 ? (
                               <span className="flex items-center text-amber-600 font-medium">
                                 <AlertCircle className="mr-1.5 h-3.5 w-3.5" /> {issueCount} logged
@@ -180,10 +180,10 @@ export default function DailyReportsListPage({ params }: { params: { id: string 
                               <span className="text-muted-foreground">-</span>
                             )}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-4 sm:px-6 py-4">
                             <DailyReportStatusBadge status={report.status} />
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-4 sm:px-6 py-4 text-right">
                             <Button
                               variant="ghost"
                               size="sm"

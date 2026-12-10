@@ -121,7 +121,7 @@ ${document.aiSummary ? `<p style="background:#f1f5f9;padding:12px;border-radius:
 
   private async record(scheduleId: string, status: DeliveryStatus, error: string | null): Promise<DeliveryStatus> {
     await this.prisma.reportSchedule.updateMany({ where: { id: scheduleId }, data: { lastStatus: status, lastError: error } });
-    if (error) this.logger.warn(`Scheduled report ${scheduleId}: ${status} — ${error}`);
+    if (error) this.logger.warn(`Scheduled report ${scheduleId}: ${status} - ${error}`);
     return status;
   }
 }

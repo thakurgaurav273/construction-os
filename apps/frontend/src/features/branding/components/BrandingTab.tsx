@@ -28,7 +28,7 @@ export function BrandingTab(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {!canManage && (
         <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
           Your organization&apos;s logo and colour are set by its admins. You can still choose light or dark mode for yourself below.

@@ -61,6 +61,12 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/contact', label: 'Contact' },
 ];
 
+/**
+ * The header's secondary action. Signs in to the seeded demo workspace for now; the live sandbox (T64)
+ * replaces the href. Shown only where the demo sign-in is switched on.
+ */
+export const DEMO_LINK: NavLink = { href: '/demo', label: 'See the demo' };
+
 export interface Plan {
   name: string;
   price: string;

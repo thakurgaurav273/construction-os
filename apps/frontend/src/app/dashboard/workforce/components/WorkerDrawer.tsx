@@ -108,7 +108,7 @@ export function WorkerDrawer({ worker, open, onClose }: WorkerDrawerProps): Reac
               <div className="flex-1 px-3 py-2.5 text-center">
                 <p className="text-[10px] text-muted-foreground leading-none mb-1">Attendance</p>
                 <p className={`text-sm font-bold leading-none ${attendanceRateTone(worker.attendanceRate)}`}>
-                  {worker.attendanceRate === null ? '—' : `${worker.attendanceRate}%`}
+                  {worker.attendanceRate === null ? '-' : `${worker.attendanceRate}%`}
                 </p>
               </div>
               <div className="flex-1 px-3 py-2.5 text-center">
@@ -128,7 +128,7 @@ export function WorkerDrawer({ worker, open, onClose }: WorkerDrawerProps): Reac
         {/* ── Scrollable Body ── */}
         {/* Radix lays scroll content out as a table, which lets wide rows stretch the drawer past the screen. */}
         <ScrollArea className="flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block">
-          <div className="p-5 space-y-5">
+          <div className="p-4 sm:p-5 space-y-5">
             {/* Contact & Assignment */}
             <div className="grid grid-cols-2 gap-2.5">
               <a href={worker.phone ? `tel:${worker.phone}` : undefined} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/50 hover:bg-muted transition-colors group">
@@ -137,7 +137,7 @@ export function WorkerDrawer({ worker, open, onClose }: WorkerDrawerProps): Reac
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] text-muted-foreground">Phone</p>
-                  <p className="text-xs font-medium truncate group-hover:text-primary transition-colors">{worker.phone ?? '—'}</p>
+                  <p className="text-xs font-medium truncate group-hover:text-primary transition-colors">{worker.phone ?? '-'}</p>
                 </div>
               </a>
 
@@ -147,7 +147,7 @@ export function WorkerDrawer({ worker, open, onClose }: WorkerDrawerProps): Reac
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] text-muted-foreground">Email</p>
-                  <p className="text-xs font-medium truncate group-hover:text-primary transition-colors">{worker.email ?? '—'}</p>
+                  <p className="text-xs font-medium truncate group-hover:text-primary transition-colors">{worker.email ?? '-'}</p>
                 </div>
               </a>
 
@@ -205,12 +205,12 @@ export function WorkerDrawer({ worker, open, onClose }: WorkerDrawerProps): Reac
                 </div>
                 <div>
                   <p className="text-sm font-medium">
-                    {worker.emergencyContact?.name ?? '—'}
+                    {worker.emergencyContact?.name ?? '-'}
                     {worker.emergencyContact?.relation && (
                       <span className="text-xs text-muted-foreground font-normal ml-1.5">({worker.emergencyContact.relation})</span>
                     )}
                   </p>
-                  <p className="text-xs text-muted-foreground">{worker.emergencyContact?.phone ?? '—'}</p>
+                  <p className="text-xs text-muted-foreground">{worker.emergencyContact?.phone ?? '-'}</p>
                 </div>
               </div>
             </div>

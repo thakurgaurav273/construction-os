@@ -25,6 +25,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { HelpModule } from './modules/help/help.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { DemoRequestsModule } from './modules/demo-requests/demo-requests.module';
+import { PlansModule } from './modules/plans/plans.module';
 
 /** Generous for people clicking around (a busy page makes about a dozen calls), tight enough to stop scripted abuse. */
 const DEFAULT_API_RATE_LIMIT_PER_MINUTE = 300;
@@ -66,6 +68,8 @@ const DEFAULT_API_RATE_LIMIT_PER_MINUTE = 300;
     ReportsModule,
     SettingsModule,
     DataImportModule,
+    DemoRequestsModule,
+    PlansModule,
   ],
 })
 export class AppModule {}

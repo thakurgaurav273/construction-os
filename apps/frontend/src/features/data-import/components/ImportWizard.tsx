@@ -99,7 +99,7 @@ export function ImportWizard({ initialEntity }: { initialEntity: ImportEntity | 
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <ImportSteps current={step} />
 
       {step === 'upload' && (

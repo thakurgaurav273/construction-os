@@ -67,7 +67,7 @@ export function PaymentsTab({ payments, onOpenInvoice }: PaymentsTabProps): Reac
                   ),
                 },
                 { label: 'Method', value: METHOD_LABEL.get(payment.method) ?? payment.method },
-                { label: 'Project', value: payment.project?.name ?? '—' },
+                { label: 'Project', value: payment.project?.name ?? '-' },
               ]}
               footer={hasActions ? <PaymentRowActions payment={payment} /> : undefined}
             />
@@ -109,7 +109,7 @@ export function PaymentsTab({ payments, onOpenInvoice }: PaymentsTabProps): Reac
                         {payment.vendorName}{payment.invoice ? ` · ${payment.invoice.invoiceNumber}` : ''}
                       </p>
                     </td>
-                    <td className="px-4 py-3 hidden 2xl:table-cell text-xs text-muted-foreground max-w-[180px] truncate">{payment.project?.name ?? '—'}</td>
+                    <td className="px-4 py-3 hidden 2xl:table-cell text-xs text-muted-foreground max-w-[180px] truncate">{payment.project?.name ?? '-'}</td>
                     <td className="px-4 py-3 text-right font-semibold whitespace-nowrap">{formatCurrency(payment.amount)}</td>
                     <td className="px-4 py-3"><FinanceStatusBadge kind="payment" value={payment.status} /></td>
                     <td className={`px-4 py-3 hidden md:table-cell text-xs whitespace-nowrap ${payment.isOverdue ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-muted-foreground'}`}>

@@ -52,7 +52,7 @@ function ReportsContent(): React.ReactElement {
   };
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       <PageHeader title="Reports" description="Generate branded PDF and Excel reports, or schedule them to land in your team’s inbox." />
 
       <Tabs value={tab} onValueChange={(next) => navigate(isReportsTab(next) ? next : 'templates')}>

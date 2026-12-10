@@ -6,9 +6,9 @@
 const UNIT_GROUPS: string[][] = [
   ['nos', 'no', 'number', 'numbers', 'pcs', 'pc', 'piece', 'pieces', 'unit', 'units', 'ea', 'each'],
   ['bag', 'bags'],
-  ['cum', 'cu.m', 'cu m', 'm3', 'cubic metre', 'cubic meter', 'cbm'],
+  ['cum', 'cu.m', 'cu m', 'm3', 'm³', 'cubic metre', 'cubic meter', 'cbm'],
   ['cft', 'cu.ft', 'cu ft', 'ft3', 'cubic feet'],
-  ['sqm', 'sq.m', 'sq m', 'm2', 'square metre', 'square meter'],
+  ['sqm', 'sq.m', 'sq m', 'm2', 'm²', 'square metre', 'square meter'],
   ['sqft', 'sq.ft', 'sq ft', 'ft2', 'square feet'],
   ['mt', 'tonne', 'tonnes', 'ton', 'tons', 'metric ton'],
   ['kg', 'kgs', 'kilogram', 'kilograms'],

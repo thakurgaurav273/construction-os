@@ -24,7 +24,8 @@ export class DocumentsService {
     organizationId: string,
     userId: string,
     file: Express.Multer.File,
-    options: { dailyReportId?: string } = {},
+    /** A daily report, or another record the file supports (e.g. a variation order); defaults to the project. */
+    options: { dailyReportId?: string; entity?: { type: string; id: string } } = {},
   ) {
     // The project id comes from the URL, so confirm it belongs to the caller before writing to storage.
     await findOpenProject(this.prisma, projectId, organizationId, 'upload documents to it');
@@ -40,8 +41,8 @@ export class DocumentsService {
         size: file.size,
         url,
         storageKey: key,
-        entityType: options.dailyReportId ? 'daily_report' : 'project',
-        entityId: options.dailyReportId ?? projectId,
+        entityType: options.entity?.type ?? (options.dailyReportId ? 'daily_report' : 'project'),
+        entityId: options.entity?.id ?? options.dailyReportId ?? projectId,
         dailyReportId: options.dailyReportId,
         projectId,
         organizationId,

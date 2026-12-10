@@ -1,3 +1,4 @@
+import { LIVE_PROJECT_STATUSES, PlansService } from '../plans/plans.service';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Project, ProjectStatus } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
@@ -34,7 +35,10 @@ const FOOTPRINT_LABELS: Record<keyof ProjectFootprint, string> = {
  */
 @Injectable()
 export class ProjectLifecycleService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly plans: PlansService,
+  ) {}
 
   async archive(id: string, organizationId: string, actorId: string): Promise<void> {
     const project = await this.findProject(id, organizationId);
@@ -60,6 +64,7 @@ export class ProjectLifecycleService {
     const project = await this.findProject(id, organizationId);
     if (project.status !== ProjectStatus.ARCHIVED) throw new ConflictException('Only archived projects can be restored.');
     const restoredStatus = project.archivedFromStatus ?? ProjectStatus.ON_HOLD;
+    if (LIVE_PROJECT_STATUSES.includes(restoredStatus)) await this.plans.assertCanAdd(organizationId, 'projects');
 
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.project.updateMany({

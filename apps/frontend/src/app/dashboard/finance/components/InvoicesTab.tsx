@@ -89,7 +89,7 @@ export function InvoicesTab({ invoices, onSelect }: InvoicesTabProps): React.Rea
             aside={<FinanceStatusBadge kind="invoice" value={invoice.isOverdue ? 'OVERDUE' : invoice.status} />}
             meta={[
               { label: 'Total', value: <span className="font-semibold">{formatCurrency(invoice.totalAmount)}</span> },
-              { label: 'Balance', value: invoice.balanceDue > 0 ? formatCurrency(invoice.balanceDue) : '—' },
+              { label: 'Balance', value: invoice.balanceDue > 0 ? formatCurrency(invoice.balanceDue) : '-' },
               {
                 label: 'Due',
                 value: (
@@ -98,7 +98,7 @@ export function InvoicesTab({ invoices, onSelect }: InvoicesTabProps): React.Rea
                   </span>
                 ),
               },
-              { label: 'Project', value: invoice.project?.name ?? '—' },
+              { label: 'Project', value: invoice.project?.name ?? '-' },
             ]}
           />
         )}
@@ -138,11 +138,11 @@ export function InvoicesTab({ invoices, onSelect }: InvoicesTabProps): React.Rea
                       {invoice.vendorName}{invoice.purchaseOrder ? ` · ${invoice.purchaseOrder.poNumber}` : ''}
                     </p>
                   </td>
-                  <td className="px-4 py-3 hidden 2xl:table-cell text-xs text-muted-foreground max-w-[180px] truncate">{invoice.project?.name ?? '—'}</td>
+                  <td className="px-4 py-3 hidden 2xl:table-cell text-xs text-muted-foreground max-w-[180px] truncate">{invoice.project?.name ?? '-'}</td>
                   <td className="px-4 py-3 hidden md:table-cell"><FinanceStatusBadge kind="match" value={invoice.matchStatus} showIcon={false} /></td>
                   <td className="px-4 py-3 text-right font-semibold whitespace-nowrap">{formatCurrency(invoice.totalAmount)}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap hidden sm:table-cell">
-                    {invoice.balanceDue > 0 ? formatCurrency(invoice.balanceDue) : <span className="text-muted-foreground">—</span>}
+                    {invoice.balanceDue > 0 ? formatCurrency(invoice.balanceDue) : <span className="text-muted-foreground">-</span>}
                   </td>
                   <td className="px-4 py-3">
                     <FinanceStatusBadge kind="invoice" value={invoice.isOverdue ? 'OVERDUE' : invoice.status} />

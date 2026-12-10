@@ -80,10 +80,10 @@ export function OnboardingFlow() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Progress header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <span className="font-semibold text-gray-900">SitePilot</span>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4 sm:gap-6">
             {STEPS.map((s, i) => {
               const Icon = s.icon;
               const isComplete = step > s.id;
@@ -124,9 +124,9 @@ export function OnboardingFlow() {
 
           {/* Step 1: Company details */}
           {step === 1 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-8">
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
                   Welcome{user?.name ? `, ${user.name.split(' ')[0]}` : ''}!
                 </h1>
                 <p className="mt-1 text-gray-500">
@@ -161,7 +161,7 @@ export function OnboardingFlow() {
                 </div>
               </div>
 
-              <div className="mt-8 flex justify-end">
+              <div className="mt-6 sm:mt-8 flex justify-end">
                 <Button onClick={() => setStep(2)}>
                   Continue
                 </Button>
@@ -172,9 +172,9 @@ export function OnboardingFlow() {
           {/* Step 2: Preferences */}
           {step === 2 && (
             <form onSubmit={handleSubmit(onSubmit)}>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-8">
                 <div className="mb-6">
-                  <h1 className="text-2xl font-bold text-gray-900">Regional settings</h1>
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Regional settings</h1>
                   <p className="mt-1 text-gray-500">
                     Set your currency and timezone for accurate reporting.
                   </p>
@@ -218,7 +218,7 @@ export function OnboardingFlow() {
                   </div>
                 </div>
 
-                <div className="mt-8 flex justify-between">
+                <div className="mt-6 sm:mt-8 flex justify-between">
                   <Button type="button" variant="outline" onClick={() => setStep(1)}>
                     Back
                   </Button>
@@ -232,16 +232,16 @@ export function OnboardingFlow() {
 
           {/* Step 3: Welcome */}
           {step === 3 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-8 text-center">
               <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gray-900">
                 <CheckCircle2 className="h-8 w-8 text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">You&apos;re all set!</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">You&apos;re all set!</h1>
               <p className="mt-2 text-gray-500 max-w-sm mx-auto">
                 Your workspace is ready. Start by creating your first project.
               </p>
 
-              <div className="mt-8 space-y-3">
+              <div className="mt-6 sm:mt-8 space-y-3">
                 <Button className="w-full" onClick={() => router.push('/dashboard')}>
                   Go to dashboard
                 </Button>

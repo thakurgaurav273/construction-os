@@ -30,7 +30,7 @@ const AnalyticsTab = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-72 w-full rounded-xl" />
         ))}
@@ -88,7 +88,7 @@ export default function InventoryPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-4 sm:space-y-6 p-4 md:p-8 pt-6">
       {/* Header */}
       <motion.div
         initial={false}
@@ -115,7 +115,7 @@ export default function InventoryPage(): React.ReactElement {
         animate={{ opacity: 1, y: 0 }}
       >
         <Tabs defaultValue="items">
-          <TabsList className="mb-4 flex-wrap h-auto" data-tour="inventory-tabs">
+          <TabsList className="mb-4 sm:flex-wrap sm:h-auto" data-tour="inventory-tabs">
             <TabsTrigger value="items">Items</TabsTrigger>
             <TabsTrigger value="warehouses">Warehouses</TabsTrigger>
             <TabsTrigger value="transfers">Transfers</TabsTrigger>

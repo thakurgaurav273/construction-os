@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { isNavGroup, NAV_ITEMS, type NavGroup } from '../site';
+import { isDemoLoginEnabled } from '@/features/auth/demo-accounts';
+import { DEMO_LINK, isNavGroup, NAV_ITEMS, type NavGroup } from '../site';
 
 function MobileNavGroup({ group }: { group: NavGroup }) {
   const [open, setOpen] = useState(false);
@@ -64,6 +65,11 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
             <Link href="/contact" className="mk-btn mk-btn-primary">
               Book a demo
             </Link>
+            {isDemoLoginEnabled() && (
+              <Link href={DEMO_LINK.href} className="mk-btn mk-btn-secondary">
+                {DEMO_LINK.label}
+              </Link>
+            )}
             <Link href="/register" className="mk-btn mk-btn-secondary">
               Start free
             </Link>

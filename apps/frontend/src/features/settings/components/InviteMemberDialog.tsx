@@ -10,7 +10,7 @@ import {
 } from '@sitepilot/ui';
 import { FormField } from '@/components/shared/FormField';
 import { useInviteMember } from '@/hooks/api/use-settings';
-import { getApiErrorMessage } from '@/lib/api/errors';
+import { toastApiError } from '@/lib/api/toast-api-error';
 import { ROLE_SUMMARIES, formatRole, type OrgRole } from '../constants';
 import { inviteMemberSchema, type InviteMemberFormValues } from '../validation/member.schema';
 
@@ -41,7 +41,7 @@ export function InviteMemberDialog({ open, onOpenChange, assignableRoles }: Invi
       toast.success(`Invitation sent to ${values.email}`);
       close(false);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Couldn't send the invitation. Try again."));
+      toastApiError(error, "Couldn't send the invitation. Try again.");
     }
   }
 
