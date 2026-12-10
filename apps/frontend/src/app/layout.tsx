@@ -22,9 +22,6 @@ export const metadata: Metadata = {
     template: '%s | SitePilot',
   },
   description: 'AI-native Construction ERP for contractors, developers and infrastructure companies.',
-  icons: {
-    icon: '/favicon.ico',
-  },
 };
 
 export const viewport: Viewport = {

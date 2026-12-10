@@ -1,151 +1,113 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { toast } from 'sonner';
-import { Eye, EyeOff } from 'lucide-react';
+import { Check } from 'lucide-react';
 
-import { Button, Input, Label } from '@sitepilot/ui';
-import { authApi } from '../api/auth.api';
+import { Button, Input, cn } from '@sitepilot/ui';
+import { FormField } from '@/components/shared/FormField';
 import { useAuthStore } from '@/store/auth.store';
+import { getApiErrorMessage } from '@/lib/api/errors';
+import { authApi } from '../api/auth.api';
+import { NEW_PASSWORD_RULES, registerSchema, type RegisterValues } from '../validation/auth.schema';
+import { PasswordInput } from './PasswordInput';
 
-const registerSchema = z.object({
-  name: z.string().min(2, 'Full name is required'),
-  email: z.string().email('Invalid email address'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Must contain an uppercase letter')
-    .regex(/[0-9]/, 'Must contain a number'),
-  confirmPassword: z.string(),
-  organizationName: z.string().min(2, 'Company name is required'),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: 'Passwords do not match',
-  path: ['confirmPassword'],
-});
+function PasswordChecklist({ password }: { password: string }): React.ReactElement {
+  return (
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Password rules">
+      {NEW_PASSWORD_RULES.map((rule) => {
+        const met = rule.test(password);
+        return (
+          <li key={rule.label} className={cn('flex items-center gap-1.5', met ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground')}>
+            <Check className={cn('h-3.5 w-3.5', !met && 'opacity-30')} aria-hidden="true" />
+            {rule.label}
+            <span className="sr-only">{met ? ', done' : ', not yet'}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-type RegisterForm = z.infer<typeof registerSchema>;
-
-export function RegisterForm() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+export function RegisterForm(): React.ReactElement {
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterForm>({
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
+    defaultValues: { name: '', organizationName: '', email: '', password: '' },
   });
 
-  async function onSubmit(values: RegisterForm) {
+  async function onSubmit(values: RegisterValues): Promise<void> {
     try {
-      setIsLoading(true);
-      const data = await authApi.register({
-        name: values.name,
-        email: values.email,
-        password: values.password,
-        organizationName: values.organizationName,
-      });
-
+      const data = await authApi.register(values);
       setAuth(data.user, data.organization);
-
-      toast.success('Account created! Let\'s set up your workspace.');
+      toast.success('Account created. Let’s set up your first project.');
       router.push('/onboarding');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to create account');
-    } finally {
-      setIsLoading(false);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Couldn't create your account. Try again."));
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      <div className="space-y-2">
-        <Label htmlFor="name">Full name</Label>
-        <Input
-          id="name"
-          placeholder="Alex Johnson"
-          {...register('name')}
-          aria-invalid={!!errors.name}
-        />
-        {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField label="Your name" htmlFor="name" error={errors.name?.message}>
+          <Input id="name" autoComplete="name" placeholder="Rajan Mehta" autoFocus className="h-11" aria-invalid={!!errors.name} {...register('name')} />
+        </FormField>
+        <FormField label="Company" htmlFor="organizationName" error={errors.organizationName?.message}>
+          <Input
+            id="organizationName"
+            autoComplete="organization"
+            placeholder="Mehta Constructions"
+            className="h-11"
+            aria-invalid={!!errors.organizationName}
+            {...register('organizationName')}
+          />
+        </FormField>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Work email</Label>
+      <FormField label="Work email" htmlFor="email" error={errors.email?.message}>
         <Input
           id="email"
           type="email"
-          placeholder="alex@company.com"
-          {...register('email')}
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@company.com"
+          className="h-11"
           aria-invalid={!!errors.email}
+          {...register('email')}
         />
-        {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
+      </FormField>
+
+      <div>
+        <FormField label="Password" htmlFor="password" error={errors.password?.message}>
+          <PasswordInput id="password" autoComplete="new-password" className="h-11" aria-invalid={!!errors.password} {...register('password')} />
+        </FormField>
+        <PasswordChecklist password={watch('password')} />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="organizationName">Company name</Label>
-        <Input
-          id="organizationName"
-          placeholder="Nexus Infrastructure Pvt Ltd"
-          {...register('organizationName')}
-          aria-invalid={!!errors.organizationName}
-        />
-        {errors.organizationName && (
-          <p className="text-sm text-red-500">{errors.organizationName.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Min. 8 characters"
-            {...register('password')}
-            aria-invalid={!!errors.password}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            tabIndex={-1}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        {errors.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Confirm password</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          placeholder="Repeat your password"
-          {...register('confirmPassword')}
-          aria-invalid={!!errors.confirmPassword}
-        />
-        {errors.confirmPassword && (
-          <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
-        )}
-      </div>
-
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? 'Creating account...' : 'Create account'}
+      <Button type="submit" className="h-11 w-full text-[0.9375rem]" loading={isSubmitting}>
+        {isSubmitting ? 'Creating your account…' : 'Create account'}
       </Button>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        By creating an account you agree to the{' '}
+        <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">terms</Link> and{' '}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">privacy policy</Link>.
+      </p>
+
+      <p className="text-center text-sm text-muted-foreground">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-gray-900 underline underline-offset-4 hover:text-black">
+        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
           Sign in
         </Link>
       </p>

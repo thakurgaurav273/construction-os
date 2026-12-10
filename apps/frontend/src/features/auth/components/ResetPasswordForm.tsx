@@ -25,8 +25,8 @@ export function ResetPasswordForm(): React.ReactElement {
   if (!token) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-sm text-gray-700">This reset link is incomplete. Open the link from your email again, or request a new one.</p>
-        <Link href="/forgot-password" className="inline-block text-sm font-medium text-gray-900 underline underline-offset-4">
+        <p className="text-sm text-foreground">This reset link is incomplete. Open the link from your email again, or request a new one.</p>
+        <Link href="/forgot-password" className="inline-block text-sm font-medium text-foreground underline underline-offset-4">
           Request a new link
         </Link>
       </div>
@@ -57,9 +57,9 @@ export function ResetPasswordForm(): React.ReactElement {
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Saving…' : 'Set new password'}
       </Button>
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted-foreground">
         Link expired?{' '}
-        <Link href="/forgot-password" className="font-medium text-gray-900 underline underline-offset-4 hover:text-black">
+        <Link href="/forgot-password" className="font-medium text-foreground underline underline-offset-4">
           Request a new one
         </Link>
       </p>

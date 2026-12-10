@@ -44,11 +44,11 @@ function InvitationForm({ token, invitation }: { token: string; invitation: Invi
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-      <div className="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
-        <span className="font-medium text-gray-900">{invitation.invitedByName}</span> invited{' '}
-        <span className="font-medium text-gray-900">{invitation.email}</span> to join{' '}
-        <span className="font-medium text-gray-900">{invitation.organizationName}</span> as{' '}
-        <span className="font-medium text-gray-900">{formatRole(invitation.role)}</span>.
+      <div className="rounded-lg bg-muted p-4 text-sm text-foreground">
+        <span className="font-medium text-foreground">{invitation.invitedByName}</span> invited{' '}
+        <span className="font-medium text-foreground">{invitation.email}</span> to join{' '}
+        <span className="font-medium text-foreground">{invitation.organizationName}</span> as{' '}
+        <span className="font-medium text-foreground">{formatRole(invitation.role)}</span>.
       </div>
 
       {invitation.hasAccount ? (
@@ -73,9 +73,9 @@ function InvitationForm({ token, invitation }: { token: string; invitation: Invi
         {isSubmitting ? 'Joining…' : `Join ${invitation.organizationName}`}
       </Button>
       {invitation.hasAccount && (
-        <p className="text-center text-sm text-gray-600">
+        <p className="text-center text-sm text-muted-foreground">
           Forgot it?{' '}
-          <Link href="/forgot-password" className="font-medium text-gray-900 underline underline-offset-4">Reset your password</Link>
+          <Link href="/forgot-password" className="font-medium text-foreground underline underline-offset-4">Reset your password</Link>
           , then open this link again.
         </p>
       )}
@@ -104,10 +104,10 @@ export function AcceptInvitationForm({ token }: { token: string }): React.ReactE
     return (
       <div className="space-y-4 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-foreground">
           {getApiErrorMessage(error, 'This invitation link is invalid or has expired. Ask your administrator to send a new one.')}
         </p>
-        <Link href="/login" className="inline-block text-sm font-medium text-gray-900 underline underline-offset-4">
+        <Link href="/login" className="inline-block text-sm font-medium text-foreground underline underline-offset-4">
           Go to sign in
         </Link>
       </div>

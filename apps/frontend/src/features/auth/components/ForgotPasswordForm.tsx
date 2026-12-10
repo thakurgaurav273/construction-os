@@ -32,11 +32,11 @@ export function ForgotPasswordForm(): React.ReactElement {
     return (
       <div className="space-y-4 text-center">
         <MailCheck className="mx-auto h-10 w-10 text-emerald-600" />
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-foreground">
           If an account exists for <span className="font-medium">{sentTo}</span>, a reset link is on its way.
           It works once and expires in an hour.
         </p>
-        <Link href="/login" className="inline-block text-sm font-medium text-gray-900 underline underline-offset-4">
+        <Link href="/login" className="inline-block text-sm font-medium text-foreground underline underline-offset-4">
           Back to sign in
         </Link>
       </div>
@@ -51,9 +51,9 @@ export function ForgotPasswordForm(): React.ReactElement {
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Sending…' : 'Send reset link'}
       </Button>
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted-foreground">
         Remembered it?{' '}
-        <Link href="/login" className="font-medium text-gray-900 underline underline-offset-4 hover:text-black">
+        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
           Sign in
         </Link>
       </p>

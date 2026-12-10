@@ -1,31 +1,25 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { toast } from 'sonner';
 
-import { Button, Input, Label } from '@sitepilot/ui';
-
-import { authApi } from '../api/auth.api';
+import { Button, Input } from '@sitepilot/ui';
+import { FormField } from '@/components/shared/FormField';
 import { useAuthStore } from '@/store/auth.store';
 import { getApiErrorMessage } from '@/lib/api/errors';
-
-const loginSchema = z.object({
-  email: z.string().email({ message: 'Invalid email address' }),
-  password: z.string().min(1, { message: 'Enter your password' }),
-});
+import { authApi } from '../api/auth.api';
+import { loginSchema, type LoginValues } from '../validation/auth.schema';
+import { PasswordInput } from './PasswordInput';
 
 /** Only same-site paths, so a crafted login link can't send people to another site after signing in. */
 function safeRedirect(target: string | null): string {
   return target && target.startsWith('/') && !target.startsWith('//') ? target : '/dashboard';
 }
 
-export function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false);
+export function LoginForm(): React.ReactElement {
   const router = useRouter();
   const searchParams = useSearchParams();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -33,73 +27,64 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<z.infer<typeof loginSchema>>({
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
+    defaultValues: { email: '', password: '' },
   });
 
-  async function onSubmit(values: z.infer<typeof loginSchema>) {
+  async function onSubmit(values: LoginValues): Promise<void> {
     try {
-      setIsLoading(true);
       const data = await authApi.login(values);
-      
       setAuth(data.user, data.organization);
-      toast.success('Signed in');
       router.push(safeRedirect(searchParams.get('redirect')));
       router.refresh();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Couldn't sign in. Try again."));
-    } finally {
-      setIsLoading(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input 
-          id="email" 
-          placeholder="name@company.com" 
-          {...register('email')} 
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <FormField label="Work email" htmlFor="email" error={errors.email?.message}>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@company.com"
+          autoFocus
+          className="h-11"
           aria-invalid={!!errors.email}
+          {...register('email')}
         />
-        {errors.email && (
-          <p className="text-sm font-medium text-red-500">{errors.email.message}</p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-          <Link href="/forgot-password" className="text-sm font-medium text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline">
+      <div className="space-y-1.5">
+        <FormField label="Password" htmlFor="password" error={errors.password?.message}>
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            className="h-11"
+            aria-invalid={!!errors.password}
+            {...register('password')}
+          />
+        </FormField>
+        <div className="text-right">
+          <Link href="/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             Forgot password?
           </Link>
         </div>
-        <Input 
-          id="password" 
-          type="password" 
-          placeholder="••••••••" 
-          {...register('password')} 
-          aria-invalid={!!errors.password}
-        />
-        {errors.password && (
-          <p className="text-sm font-medium text-red-500">{errors.password.message}</p>
-        )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? 'Signing in...' : 'Sign in'}
+      <Button type="submit" className="h-11 w-full text-[0.9375rem]" loading={isSubmitting}>
+        {isSubmitting ? 'Signing in…' : 'Sign in'}
       </Button>
 
-      <p className="text-center text-sm text-gray-600">
-        Don&apos;t have an account?{' '}
-        <Link href="/register" className="font-medium text-gray-900 underline underline-offset-4 hover:text-black">
-          Create one
+      <p className="pt-2 text-center text-sm text-muted-foreground">
+        New to SitePilot?{' '}
+        <Link href="/register" className="font-medium text-foreground underline underline-offset-4">
+          Create a free account
         </Link>
       </p>
     </form>
