@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
 import { AlertTriangle, FileSpreadsheet, LineChart, Plus } from 'lucide-react';
 import { Button, Skeleton } from '@sitepilot/ui';
@@ -9,11 +10,18 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import {
   useDeletePriceIndexSeries, usePriceIndices, useSavePriceIndexSeries, useSavePriceIndexValues,
 } from '@/hooks/api/use-escalation';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import type { PriceIndexEntry, PriceIndexSeries, PriceIndexSource } from '../../escalation-types';
 import { ImportPriceIndicesDialog } from './ImportPriceIndicesDialog';
 import { PriceIndexGrid, cellKey } from './PriceIndexGrid';
 import { PriceIndexSeriesDialog } from './PriceIndexSeriesDialog';
+
+// The spreadsheet editor is only for wide screens, so phones never download it.
+const PriceIndexSheet = dynamic(() => import('./PriceIndexSheet').then((module) => module.PriceIndexSheet), {
+  ssr: false,
+  loading: () => <Skeleton className="h-80 w-full rounded-xl" />,
+});
 
 const MONTHS_PER_PAGE = 12;
 
@@ -53,6 +61,7 @@ export function PriceIndicesTab({ canManage }: PriceIndicesTabProps): React.Reac
   const [importOpen, setImportOpen] = useState(false);
   const [deleting, setDeleting] = useState<PriceIndexSeries | null>(null);
   const [addingStandard, setAddingStandard] = useState(false);
+  const asSheet = useMediaQuery('(min-width: 768px)');
 
   const saved = useMemo(() => {
     const values = new Map<string, number>();
@@ -63,6 +72,16 @@ export function PriceIndicesTab({ canManage }: PriceIndicesTabProps): React.Reac
   const months = monthsToShow(monthCount);
   const hasEarlier = !!earliest && earliest < months[months.length - 1];
   const changes = Object.keys(drafts).length;
+
+  function changeDraft(key: string, value: string): void {
+    setDrafts((current) => {
+      const savedValue = saved.get(key);
+      const next = { ...current };
+      if ((savedValue === undefined && value === '') || String(savedValue) === value) delete next[key];
+      else next[key] = value;
+      return next;
+    });
+  }
 
   function openSeries(entry: PriceIndexSeries | null): void {
     setEditing(entry);
@@ -157,22 +176,11 @@ export function PriceIndicesTab({ canManage }: PriceIndicesTabProps): React.Reac
         />
       ) : (
         <>
-          <PriceIndexGrid
-            series={series}
-            months={months}
-            saved={saved}
-            drafts={drafts}
-            canManage={canManage}
-            onChange={(key, value) => setDrafts((current) => {
-              const savedValue = saved.get(key);
-              const next = { ...current };
-              if ((savedValue === undefined && value === '') || String(savedValue) === value) delete next[key];
-              else next[key] = value;
-              return next;
-            })}
-            onEdit={openSeries}
-            onDelete={setDeleting}
-          />
+          {asSheet ? (
+            <PriceIndexSheet series={series} months={months} saved={saved} drafts={drafts} canManage={canManage} onChange={changeDraft} onEdit={openSeries} onDelete={setDeleting} />
+          ) : (
+            <PriceIndexGrid series={series} months={months} saved={saved} drafts={drafts} canManage={canManage} onChange={changeDraft} onEdit={openSeries} onDelete={setDeleting} />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             {hasEarlier ? (
               <Button variant="ghost" size="sm" onClick={() => setMonthCount((count) => count + MONTHS_PER_PAGE)}>Show earlier months</Button>

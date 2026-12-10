@@ -1,16 +1,12 @@
 'use client';
 
 import React from 'react';
-import { MoreHorizontal } from 'lucide-react';
-import {
-  Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input,
-} from '@sitepilot/ui';
+import { Input } from '@sitepilot/ui';
 import type { PriceIndexSeries } from '../../escalation-types';
 import { formatIndex, formatMonth } from '../../utils/format';
+import { PriceIndexSeriesHeader } from './PriceIndexSeriesHeader';
 
 export const cellKey = (seriesId: string, month: string): string => `${seriesId}:${month}`;
-
-const SOURCE_LABELS: Record<PriceIndexSeries['source'], string> = { WPI: 'WPI', CPI_IW: 'CPI-IW', RBI: 'RBI', STATE: 'State', OTHER: 'Other' };
 
 interface PriceIndexGridProps {
   series: PriceIndexSeries[];
@@ -25,7 +21,7 @@ interface PriceIndexGridProps {
   onDelete: (series: PriceIndexSeries) => void;
 }
 
-/** Months down the side, newest first; one column per series. Edits stay local until saved together. */
+/** Months down the side, newest first; one column per series. Edits stay local until saved together. Used on phones; wider screens get PriceIndexSheet. */
 export function PriceIndexGrid({ series, months, saved, drafts, canManage, onChange, onEdit, onDelete }: PriceIndexGridProps): React.ReactElement {
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
@@ -35,29 +31,7 @@ export function PriceIndexGrid({ series, months, saved, drafts, canManage, onCha
             <th className="sticky left-0 z-10 bg-muted px-3 py-2.5 font-medium">Month</th>
             {series.map((entry) => (
               <th key={entry.id} className="min-w-[150px] px-3 py-2 font-medium">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-foreground">{entry.name}</p>
-                    <Badge variant="outline" className="mt-0.5 px-1.5 py-0 text-[10px]">{SOURCE_LABELS[entry.source]}</Badge>
-                  </div>
-                  {canManage && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" aria-label={`Actions for ${entry.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => onEdit(entry)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={entry.usedByContracts > 0}
-                          className="text-destructive focus:text-destructive"
-                          onClick={() => onDelete(entry)}
-                        >
-                          {entry.usedByContracts > 0 ? `Used by ${entry.usedByContracts} ${entry.usedByContracts === 1 ? 'contract' : 'contracts'}` : 'Delete'}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </div>
+                <PriceIndexSeriesHeader series={entry} canManage={canManage} onEdit={onEdit} onDelete={onDelete} />
               </th>
             ))}
           </tr>

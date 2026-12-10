@@ -25,3 +25,10 @@ export function previewMeasurement(row: MeasurementPreviewInput): number {
   const rounded = Math.round(Math.abs(quantity || 0) * 1000) / 1000;
   return row.isDeduction ? -rounded : rounded;
 }
+
+const WEIGHT_UNITS = new Set(['kg', 'kgs', 'mt', 't', 'tonne', 'tonnes', 'ton']);
+
+/** Items billed by weight are usually measured from a bar bending schedule; everything else by dimensions. */
+export function defaultMeasurementType(unit: string): MeasurementType {
+  return WEIGHT_UNITS.has(unit.trim().toLowerCase()) ? 'STEEL' : 'DIMENSIONS';
+}

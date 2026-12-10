@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MarketingShell } from '@/features/marketing/components/MarketingShell';
 import { HeroVisual } from '@/features/marketing/components/HeroVisual';
-import { HeroProduct } from '@/features/marketing/components/HeroProduct';
-import { getProductShot } from '@/features/marketing/product-shots';
 import { ProcurementChain } from '@/features/marketing/components/ProcurementChain';
 import { DailyReportSheet } from '@/features/marketing/components/DailyReportSheet';
 import { CtaBand } from '@/features/marketing/components/CtaBand';
@@ -91,7 +89,7 @@ export default function HomePage() {
           </div>
           <p className="mk-small mt-6">Built for contractors, EPC firms and developers in India. GST and RA billing included.</p>
         </div>
-        <div className="lg:col-span-7">{getProductShot('dashboard') ? <HeroProduct /> : <HeroVisual />}</div>
+        <div className="lg:col-span-7"><HeroVisual /></div>
       </section>
 
       {/* Before and after */}

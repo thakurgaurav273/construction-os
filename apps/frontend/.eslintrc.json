@@ -1,3 +1,14 @@
 {
-  "extends": ["next/core-web-vitals"]
+  "extends": ["next/core-web-vitals"],
+  "rules": {
+    "no-restricted-imports": ["error", {
+      "paths": [{
+        "name": "react-datasheet-grid",
+        "message": "Use DataSheet and the column helpers in @/components/shared/data-sheet, so the grid library stays swappable (ADR-056)."
+      }]
+    }]
+  },
+  "overrides": [
+    { "files": ["src/components/shared/data-sheet/**"], "rules": { "no-restricted-imports": "off" } }
+  ]
 }

@@ -2209,6 +2209,52 @@ Clients and auditors ask for theoretical against actual consumption of cement an
 
 ---
 
+# ADR-056 - Spreadsheet-Style Editing Uses react-datasheet-grid
+
+**Status**
+
+Accepted
+
+**Date**
+
+2026-12-10
+
+---
+
+## Context
+
+Contractors keep measurement books, BOQs and rate sheets in Excel. Entering them one form field at a time is slow; they expect to paste a block of rows, move with the arrow keys and fill down.
+
+---
+
+## Decision
+
+- One shared component, `components/shared/data-sheet/DataSheet`, wraps react-datasheet-grid (MIT). Features use it with their own columns and keep validating rows with their Zod schemas, so a sheet never saves anything a form would refuse.
+- Its colours come from the design-system tokens through the grid's CSS variables, so it follows light and dark mode without a second design system.
+- Only `components/shared/data-sheet/` imports the library; features take its column helpers and types from there, and ESLint (`no-restricted-imports`) rejects a direct import. Replacing the library means rewriting that folder, not every sheet.
+- Shared column helpers (`numberColumn`, `numberOrZeroColumn`, `stringColumn`, `selectColumn`, `computedColumn`) read numbers the way Excel copies them ("1,250.5", "₹ 3,400") and match pasted text to options by label or alias.
+- Sheets are for screens 768 px and wider and are loaded lazily; phones keep the card list for the same data.
+- Used by the RA bill measurement book, where only the columns the item needs are shown (L × B × H, or a bar schedule for steel) so a block pasted from Excel lands in the right columns, and by the BOQ editor, whose columns follow the usual Excel order (Item no, Code, Description, Unit, Quantity, Rate). A sheet edit that would remove a BOQ line already on an RA bill is refused, however the row was deleted. The price index table uses it too: months down the side as a row header, one column per series, so a block from the published WPI or CPI-IW tables pastes in; unsaved cells are tinted until saved together.
+
+---
+
+## Alternatives
+
+- MUI X Data Grid and AG Grid: clipboard paste and range selection are in their paid tiers, and MUI brings its own styling system alongside Tailwind.
+- Handsontable: not free for commercial use.
+- Glide Data Grid: fast, but canvas-drawn, so cells can't use our inputs or Tailwind styles.
+- A full spreadsheet (Univer): formulas and tabs, but sheets would sit beside our records instead of feeding them.
+
+---
+
+## Consequences
+
+- The library has a single maintainer; that risk is why it is kept behind our own folder.
+- Pasting is by column position, so column order is part of each sheet's design.
+- The grid has no undo; Cancel on the surrounding panel discards unsaved rows.
+
+---
+
 # Future ADRs
 
 Future architectural decisions should be recorded here.
