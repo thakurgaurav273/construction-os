@@ -4,6 +4,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { AiAccessService } from './ai-access.service';
 import { AiMessage, AiProviderError } from './providers/ai-provider';
 import { ProviderRegistry } from './providers/provider-registry';
+import { HOUSE_STYLE, withoutEmDashes } from './utils/house-style';
 
 export type AiFeature = 'project_chat' | 'org_chat' | 'daily_report_summary' | 'insights' | 'import_mapping' | 'report_summary';
 
@@ -48,12 +49,12 @@ export class AiService {
     try {
       const completion = await adapter.complete(access.apiKey, {
         model: access.model,
-        messages: [{ role: 'system', content: request.system }, ...request.messages],
+        messages: [{ role: 'system', content: `${request.system}\n${HOUSE_STYLE}` }, ...request.messages],
         maxTokens: request.maxTokens,
         temperature: request.temperature,
       });
       await this.recordUsage(context, access, { success: true, latencyMs: Date.now() - started, ...completion });
-      return { text: completion.text, provider: access.provider, model: access.model, source: access.source };
+      return { text: withoutEmDashes(completion.text), provider: access.provider, model: access.model, source: access.source };
     } catch (error) {
       const code = error instanceof AiProviderError ? error.code : 'UNAVAILABLE';
       await this.recordUsage(context, access, { success: false, errorCode: code, latencyMs: Date.now() - started });

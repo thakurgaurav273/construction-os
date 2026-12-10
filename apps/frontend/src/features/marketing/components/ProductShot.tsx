@@ -16,7 +16,8 @@ export function ProductShot({ name, alt, sizes, priority = false, className = ''
   if (!shot) return null;
 
   const image = (
-    <Image src={shot.src} alt={alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} className="block h-auto w-full" />
+    // Already compressed WebP at 2× (3× on phones), so it is sent as is instead of resized per request.
+    <Image src={shot.src} alt={alt} width={shot.width} height={shot.height} sizes={sizes} priority={priority} unoptimized className="block h-auto w-full" />
   );
 
   if (shot.height > shot.width) {

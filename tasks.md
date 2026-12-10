@@ -305,7 +305,7 @@ Priority: **P0** blocks launch · **P1** our selling point, build early · **P2*
 
 - Add a task when a competitor, a customer conversation or a demo shows a gap. Put the evidence on the `Why` line: who has it, or who asked.
 - Before adding, search the codebase and the tasks above so the same thing isn't listed twice.
-- New tasks continue the numbering (next free number: **T71**). Never renumber.
+- New tasks continue the numbering (next free number: **T72**). Never renumber.
 - When a competitor's feature is only partly relevant, write the part we need, not the whole feature.
 - Re-check the competitor notes every quarter and update the date.
 
@@ -352,6 +352,7 @@ Where we are already ahead: RA bills with a measurement book, retention, materia
 - [ ] Nightly database backups with a tested restore, and a written restore runbook in `docs/`
 - [ ] Uptime check and a simple status page
 - [ ] Move notification emails, AI insight refresh and imports onto the queue (open item in T14)
+- [x] Build without network access to Google Fonts (ADR-057). Done 2026-12-10: a Dokploy build failed because `next/font/google` couldn't reach fonts.gstatic.com; Inter and IBM Plex now ship as woff2 files in `apps/frontend/public/fonts/` with the same latin / latin-ext split and size-matched fallbacks
 
 ---
 
@@ -403,6 +404,14 @@ Our selling point is "get your RA bill out in hours, not days". These tasks make
 - [ ] E-way bill number on deliveries and stock transfers between sites
 
 ---
+
+### T71. Spreadsheet editing for billing sheets  `[x]`
+- Why: most contractors keep BOQs, measurement books and index tables in Excel today; typing them into forms row by row is the first thing they push back on
+- [x] Shared `DataSheet` (ADR-056, react-datasheet-grid behind our own wrapper; ESLint stops features importing the library directly): paste blocks from Excel or Google Sheets, type to edit, fill down, right-click to insert, duplicate or delete rows, errors on the cell, theme and dark mode from our tokens. Wide screens only; phones keep the card or table views, and the sheet code is never downloaded there
+- [x] RA bill measurement book: only the columns the item needs (L × B × H, or a bar schedule for steel), "1,250" and ₹ read as numbers, the measured total pinned on the right; Escape inside the sheet doesn't close the panel
+- [x] Contract BOQ: Item no, Code, Description, Unit, Quantity, Rate, Extra in the usual Excel order, amount pinned; NS codes tick Extra; a line already on an RA bill can't be removed by any delete, and Duplicate row makes a new line
+- [x] Price index table: months down the side, a column per series with its edit/delete menu, unsaved cells tinted until saved together, non-positive values flagged on the cell
+- Note: verified 2026-12-10 in the browser (pastes, validation, locked lines, discard, phone fallback, dark mode) and with typecheck, lint and a clean build; no demo data was left changed
 
 ## Phase 7 - Site parity with Indian competitors (P2)
 
@@ -620,8 +629,8 @@ What ours has today: four nav links (Product, Pricing, Security, Contact), a 3D 
 - Why: no competitor sells without showing screens; a contractor trusts what looks like their own work (a DPR, a stock register, an RA bill), not an illustration
 - [~] (Using the existing seed from `docs/DEMO_MODE.md` for now. Done 2026-12-10: the seed creates its own demo owner and organization on an empty database, and RA bills are seeded (`prisma/seed-billing.ts`: 2 client contracts, 6 bills in draft, submitted and certified, with receipts), so the billing screen can be captured.) Seed a "Shree Ganesh Constructions" demo organization with two realistic projects (residential tower, road work), believable Indian vendors, materials, a month of daily reports, POs, GRNs and two RA bills. Reuse it for T64
 - [x] `apps/frontend/scripts/capture-screens.mjs` (`pnpm --filter @sitepilot/frontend capture:screens`): logs into the demo org and saves desktop (1440) and phone (390) screenshots of: org dashboard, project overview, daily report on a phone, material request on a phone, PO with its GRNs, stock by warehouse, RA bill abstract, AI answer. Re-run before each release so screens never go stale. First full capture 2026-12-10 from the seeded demo org (all 11 screens, in `public/product/`); the RA bill lookup now calls `/ra-bills` without `limit` (the API rejects it) and picks a certified bill
-- [x] `ProductShot` component: browser or phone frame, `next/image` (WebP, lazy, fixed aspect ratio so nothing jumps), phone frame when taller than wide (numbered callouts not done yet)
-- [x] Hero: put the dashboard screenshot (with a phone showing the daily report in front of it) as the main visual. Keep the 3D building only if it still earns its place as a smaller element; it costs load time and says nothing about the product (done: the 3D building shows only until `dashboard` has been captured)
+- [x] `ProductShot` component: browser or phone frame, `next/image` (WebP, lazy, fixed aspect ratio so nothing jumps), phone frame when taller than wide (numbered callouts not done yet). 2026-12-11: screens are stored as WebP (a third of the PNG size) and sent as static files; resizing them on request took 6 to 9 s per image on the live server, and that cache emptied on every deploy. The capture script saves both WebP and PNG (the Open Graph image can't read WebP); `/product` files are cached for a day, `/fonts` for a year
+- [x] Hero: put the dashboard screenshot (with a phone showing the daily report in front of it) as the main visual. Keep the 3D building only if it still earns its place as a smaller element; it costs load time and says nothing about the product. Decided 2026-12-10: the hero stays the animated 3D building (owner's call after seeing both); the screenshot hero (`HeroProduct`) was removed. Screens still appear in the procurement chain, the product page and the Open Graph image
 - [x] Procurement chain section: each step shows the actual screen for that step beside the data rows
 - [x] Product page: one screenshot per area
 - [x] Open Graph image built from the dashboard shot (ties in with T23). Done 2026-12-10: `app/opengraph-image.tsx` (1200×630, wordmark, hero line and the captured dashboard; text only if no capture), prerendered at build time; `twitter:card` is `summary_large_image`; the middleware lets crawlers fetch it signed out

@@ -27,7 +27,7 @@ async function dashboardShotDataUrl(): Promise<{ src: string; height: number } |
   const shot = getProductShot('dashboard');
   if (!shot) return null;
   try {
-    const png = await readFile(join(process.cwd(), 'public', shot.src));
+    const png = await readFile(join(process.cwd(), 'public', shot.png));
     return { src: `data:image/png;base64,${png.toString('base64')}`, height: Math.round((SHOT_WIDTH * shot.height) / shot.width) };
   } catch {
     return null;

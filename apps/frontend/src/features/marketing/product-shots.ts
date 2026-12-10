@@ -19,7 +19,10 @@ export type ProductShotName =
   | 'reports';
 
 export interface ProductShotImage {
+  /** WebP, served as a static file: resizing on request took 6-9 s per image on the server. */
   src: string;
+  /** The same screen as PNG, for the Open Graph image, whose renderer can't read WebP. */
+  png: string;
   /** CSS pixels of the captured viewport; taller than wide means a phone screen. */
   width: number;
   height: number;

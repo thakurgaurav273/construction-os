@@ -1,56 +1,67 @@
 {
   "dashboard": {
-    "src": "/product/dashboard.png",
+    "src": "/product/dashboard.webp",
+    "png": "/product/dashboard.png",
     "width": 1440,
     "height": 900
   },
   "project": {
-    "src": "/product/project.png",
+    "src": "/product/project.webp",
+    "png": "/product/project.png",
     "width": 1440,
     "height": 900
   },
   "daily-report-phone": {
-    "src": "/product/daily-report-phone.png",
+    "src": "/product/daily-report-phone.webp",
+    "png": "/product/daily-report-phone.png",
     "width": 390,
     "height": 844
   },
   "materials-phone": {
-    "src": "/product/materials-phone.png",
+    "src": "/product/materials-phone.webp",
+    "png": "/product/materials-phone.png",
     "width": 390,
     "height": 844
   },
   "purchase-orders": {
-    "src": "/product/purchase-orders.png",
+    "src": "/product/purchase-orders.webp",
+    "png": "/product/purchase-orders.png",
     "width": 1440,
     "height": 900
   },
   "deliveries": {
-    "src": "/product/deliveries.png",
+    "src": "/product/deliveries.webp",
+    "png": "/product/deliveries.png",
     "width": 1440,
     "height": 900
   },
   "inventory": {
-    "src": "/product/inventory.png",
+    "src": "/product/inventory.webp",
+    "png": "/product/inventory.png",
     "width": 1440,
     "height": 900
   },
   "workforce": {
-    "src": "/product/workforce.png",
+    "src": "/product/workforce.webp",
+    "png": "/product/workforce.png",
     "width": 1440,
     "height": 900
   },
   "finance": {
-    "src": "/product/finance.png",
+    "src": "/product/finance.webp",
+    "png": "/product/finance.png",
     "width": 1440,
     "height": 900
   },
   "ra-bill": {
-    "src": "/product/ra-bill.png",
+    "src": "/product/ra-bill.webp",
+    "png": "/product/ra-bill.png",
     "width": 1440,
     "height": 900
   },
   "reports": {
-    "src": "/product/reports.png",
+    "src": "/product/reports.webp",
+    "png": "/product/reports.png",
     "width": 1440,
     "height": 900
   }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Captures the app screens shown on the public site (T63). Signs into a demo organization, opens each
- * screen at desktop or phone size, saves it to `public/product/<name>.png` and rewrites
+ * screen at desktop or phone size, saves it to `public/product/<name>.webp` (shown on the site) and
+ * `<name>.png` (read by the Open Graph image, which can't use WebP), and rewrites
  * `src/features/marketing/product-shots.json`. Screens whose record doesn't exist yet (no RA bill, no
  * daily report) are skipped and simply not shown on the site.
  *
@@ -110,7 +111,11 @@ async function captureScreen(browser, storageState, screen, path) {
     await page.waitForFunction(() => !document.querySelector('[class*="animate-pulse"]'), null, { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(1200);
     await page.screenshot({ path: join(OUTPUT_DIR, `${screen.name}.png`) });
-    return { src: `/product/${screen.name}.png`, width, height };
+    // Chrome encodes WebP itself, so the site gets a file a third of the PNG's size with no extra tool.
+    const cdp = await context.newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 82 });
+    await writeFile(join(OUTPUT_DIR, `${screen.name}.webp`), Buffer.from(data, 'base64'));
+    return { src: `/product/${screen.name}.webp`, png: `/product/${screen.name}.png`, width, height };
   } finally {
     await context.close();
   }
